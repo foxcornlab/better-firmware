@@ -1,9 +1,9 @@
 # Better Firmware screenshots
 
-All preview images use synthetic telemetry and example credentials. They show
-the UI running in the local OpenWrt userspace simulator, not a flashed C6.
-The screenshot set is source-controlled so reviewers and AI agents can compare
-changes. The UI remains adapted from Cortex; the project is Better Firmware.
+These reference screenshots show the Better Firmware interface with example
+data. They were not captured from a physical Archer C6 and do not establish
+hardware compatibility. See [Firmware builds](../README.md#firmware-builds)
+for firmware artifacts and validation status.
 
 ## Current interface
 
@@ -14,7 +14,7 @@ changes. The UI remains adapted from Cortex; the project is Better Firmware.
 | PPPoE editor | [Open](screenshots/settings-internet-desktop.png) | — |
 | Ad blocking / list selection | [Open](screenshots/settings-cybersecure-desktop.png) | — |
 | Experimental 802.11s mesh | [Open](screenshots/settings-mesh-desktop.png) | — |
-| GitHub updates / demo staging | [Open](screenshots/settings-updates-desktop.png) | — |
+| Firmware update settings | [Open](screenshots/settings-updates-desktop.png) | — |
 
 ![Better Firmware dashboard](screenshots/dashboard-desktop.png)
 

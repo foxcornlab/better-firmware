@@ -6,17 +6,16 @@ revisions and other routers require their own official profile and validation.
 Changing the stock TP-Link page into this UI is not a theme upload to stock:
 the interface runs on OpenWrt.
 
-## Start with the simulator
+## Find the firmware build
 
-Follow the root README. Try changing a test Wi-Fi name/password, PPPoE account
-and MTU, adblock enable/list selection and mesh settings. Apply and reload; the
-values should persist in local simulator state. Use Reset simulator to restore
-examples. None of these actions connects to an ISP or changes a wireless link.
+Use the [firmware build and artifact links](../README.md#firmware-builds) to
+find the development images, checksums and build metadata. There is no
+hardware-validated release for the US v3.20 unit. Do not flash solely because
+a build is available.
 
-An AI agent should first read `AGENTS.md`, `docs/features.md`, and
-`docs/known-issues.md`. It should explain experimental/unavailable items before
-advising installation. Ask it to work on a branch and show screenshots/tests;
-an attractive preview is not evidence that hardware boot/recovery works.
+For AI-assisted work, start with [the project rules](../AGENTS.md), the
+[feature matrix](features.md) and [known issues](known-issues.md). Ask for the
+exact image, supporting checks and unresolved device risks before any install.
 
 ## Prepare before discussing a physical flash
 

@@ -4,7 +4,7 @@ All entries refer to the Archer C6 V3 development port. No real-router feature
 has been physically validated by this project yet. “Included” means packaged
 code/UI, not a measured hardware result.
 
-| Feature | Included / available | Simulator / limitation |
+| Feature | Included / available | Validation and limitations |
 |---|---|---|
 | Better Firmware interface | Adapted Cortex theme, TP-Link identification | Actual LuCI views; some layout issues remain |
 | Dashboard / topology / clients / ports | Included | Synthetic clients, traffic, uptime and port state |
@@ -16,7 +16,7 @@ code/UI, not a measured hardware result.
 | 6 GHz | Not supported by this C6 | Disabled upstream UI affordance is not a capability |
 | PPPoE username/password/MTU | Cortex editor + official PPPoE package | Edit, Apply and reload tested; no ISP authentication |
 | DHCP / static WAN | Included | Configuration UI; no real upstream link |
-| VLANs / LAN / DHCP / firewall | Generic OpenWrt controls | No real packet forwarding in the simulator |
+| VLANs / LAN / DHCP / firewall | Generic OpenWrt controls | No physical packet forwarding test |
 | IPv6 | Official OpenWrt base + UI | Excitel prefix/delegation behaviour untested |
 | Software/hardware flow offload | Generic firewall4 options | Throughput and interaction with accounting/SQM untested |
 | WireGuard | Official tools/module/UI | No live tunnel test |
@@ -26,7 +26,7 @@ code/UI, not a measured hardware result.
 | Mesh backhaul | Experimental 802.11s + SAE UI and wpad variant | Config Apply tested; no mesh peers/radio link |
 | OneMesh / EasyMesh / Deco | Not implemented | No compatibility promise with stock TP-Link satellites |
 | Fast roaming / central mesh management | Not added | 802.11s backhaul alone does not provide these |
-| GitHub release discovery | Included | Hardware checks GitHub; simulator has an example state |
+| GitHub release discovery | Included | Physical-device workflow not validated |
 | OTA installation | Not enabled | Staging/cancel exercise only; signing/recovery gates open |
 | Standard LuCI backup/flash page | Retained | No physical flash performed |
 | Nokia VoIP / GPON / IPTV provisioning | Removed | No matching C6 hardware/services |

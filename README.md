@@ -1,8 +1,8 @@
 # Better Firmware for TP-Link Archer C6 V3
 
 An unofficial development port of [dtechterminal's Cortex UI](https://github.com/dtechterminal/luci-cortex)
-to the official OpenWrt Archer C6 V3 hardware profile. **No physical C6 validation
-has been performed. Nothing in the simulator flashes or configures a router.**
+to the official OpenWrt Archer C6 V3 hardware profile. **Development firmware only.
+It has not been boot-tested on a physical Archer C6.**
 
 Base: OpenWrt **25.12.7**, `ramips/mt7621`, `tplink_archer-c6-v3`, kernel 6.12.122.
 The initial intended device is Archer C6 US v3.20. Stock firmware acceptance and
@@ -17,42 +17,21 @@ recovery on that exact revision remain untested. This is not a TP-Link release.
 
 ![Better Firmware dashboard](docs/screenshots/dashboard-desktop.png)
 
-## Try the interactive simulator
+## Firmware builds
 
-It runs the actual Cortex/LuCI interface in a disposable OpenWrt x86 userspace
-container, with simulated radio/network telemetry. Wi-Fi, PPPoE, blocklist and
-mesh edits save to an isolated JSON store. Save for Later stages changes; Apply
-commits them to simulator state. Reset simulator restores the example settings.
-The proxy never forwards configuration mutations to the container or a router.
+**There is no hardware-validated release.** For development review, open
+[Better Firmware C6 build](https://github.com/foxcornlab/better-firmware/actions/workflows/build.yml),
+select a successful run, and download its `better-firmware-development-…` artifact.
+GitHub sign-in is required for artifact downloads. Artifacts expire after 14 days;
+use the [source build instructions](#source-and-build) if no recent run is available.
 
-Use **test credentials only**. Settings survive page reloads and proxy restarts
-in `.local/simulator-state.json`, which is ignored by git. There is one shared
-local simulation state, not separate per-user accounts. Never expose this tool
-on a public interface. Login to the disposable preview as `root`, empty password.
-
-Requirements: Docker, Python 3, git and bash. On Apple Silicon, the supplied
-Colima setup uses Apple Virtualization/Rosetta. Other Docker installations need
-Linux amd64 image emulation where applicable.
-
-```sh
-git clone https://github.com/foxcornlab/better-firmware.git
-cd better-firmware
-# Mac with Colima:
-bash scripts/start-preview.sh
-# Linux / an existing ordinary Docker context:
-C6_DOCKER_CONTEXT=default bash scripts/start-preview.sh
-```
-
-Open http://127.0.0.1:8089/cgi-bin/luci/admin/dashboard and keep the proxy running.
-First provisioning downloads official OpenWrt packages. On the original Mac,
-work lives at `/Users/foxcorn/Documents/clip/c6-cortex`; the project uses the
-explicit `colima-c6-cortex` context and does not replace the default context.
-Stop that VM with `colima stop c6-cortex` after review.
-
-The simulator has no real Wi-Fi radios, PPPoE authentication, mesh peers, DNS
-filtering or update installation. An Active adblock status represents the chosen
-simulation configuration; it does not filter this computer's traffic. Changing
-an SSID does not change the network your browser is connected to.
+The archive contains the factory and sysupgrade images, build metadata,
+package manifests and checksums. These images are not interchangeable: a
+factory image is only a candidate for a verified compatible stock installation
+route; a sysupgrade image is intended for an already compatible OpenWrt system.
+Read the [device and recovery checklist](docs/installation.md) before handling
+either image. A successful build and matching checksum do not establish that
+your router accepts the image.
 
 ## Interface and features
 
@@ -70,8 +49,7 @@ an SSID does not change the network your browser is connected to.
   variant. Enabling on hardware requires driver-reported mesh support and peer
   testing. It does **not** join TP-Link OneMesh, EasyMesh or Deco. See
   [mesh setup and limits](docs/mesh.md).
-- GitHub release discovery plus a simulated update-staging exercise.
-  **OTA installation is not enabled.** See [the complete update plan](docs/updates.md)
+- GitHub release discovery. **OTA installation is not enabled.** See [the complete update plan](docs/updates.md)
   for signing, image checks, configuration compatibility, source packaging,
   release approval, installation and recovery gates.
 
