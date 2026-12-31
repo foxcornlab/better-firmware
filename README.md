@@ -17,7 +17,6 @@ This is not a TP-Link release.
 | [Follow the illustrated walkthrough](docs/walkthrough.md) | Install, run first-time setup, and update step by step |
 | [Read the installation guide](docs/installation.md) | Check your exact hardware and prepare wired access and recovery |
 | [Run the agent compatibility check](#ask-an-agent-to-help) | A copyable prompt for an install readiness report, not an automatic flash |
-| [View the interface gallery](docs/screenshots.md) | Light and dark themes on desktop and phone |
 
 ## Interface
 
@@ -27,7 +26,7 @@ This is not a TP-Link release.
 | --- | --- |
 | [![Wi-Fi channels and radios in light mode](docs/screenshots/current/wifi-light-desktop.png)](docs/screenshots/current/wifi-light-desktop.png) | [![Internet settings in light mode](docs/screenshots/current/internet-light-desktop.png)](docs/screenshots/current/internet-light-desktop.png) |
 
-[Full screenshot gallery](docs/screenshots.md) · [First-run setup guide](docs/installation.md#first-sign-in-and-setup)
+[Illustrated setup and update guide](docs/walkthrough.md) · [Dark-mode dashboard](docs/screenshots/current/dashboard-dark-desktop.png)
 
 ## Firmware builds
 
