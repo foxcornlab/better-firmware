@@ -6,6 +6,9 @@ revisions and other routers require their own official profile and validation.
 Changing the stock TP-Link page into this UI is not a theme upload to stock:
 the interface runs on OpenWrt.
 
+For a guided tour with screenshots, start with the
+[illustrated walkthrough](walkthrough.md).
+
 ## Find the firmware build
 
 Use the [firmware build and artifact links](../README.md#firmware-builds) to
