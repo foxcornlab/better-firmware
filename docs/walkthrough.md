@@ -95,12 +95,23 @@ it applies to your exact stock firmware and region before following it.
 
 1. Connect over Ethernet. Open **Advanced (LuCI) → System → Backup / Flash
    Firmware → Generate archive** and save a fresh backup privately.
+
+   ![LuCI Backup / Flash Firmware page with Generate archive and Flash image buttons](screenshots/current/manual-update-luci.png)
+
 2. Download the exact **sysupgrade** image for your board, and match the
    checksum from that same build.
 3. Back on **Backup / Flash Firmware**, select **Flash image… → Browse…**,
-   choose the `…-sysupgrade.bin`, then select **Upload**. LuCI checks the
-   uploaded image before showing a separate confirmation. **For a dry run,
-   read the result and choose Cancel.** No flash is needed for preflight.
+   choose the `…-sysupgrade.bin`, then select **Upload**. The file goes to
+   the router over your local network. This does **not** start flashing.
+
+   ![LuCI upload dialog with the selected sysupgrade filename and Upload button](screenshots/current/manual-update-upload.png)
+
+   LuCI validates the uploaded file and displays its SHA-256. Check it against
+   the release checksum. **For a dry run, click Cancel, not Continue.**
+   Continue starts the real flash. The screenshots show a local reproduction
+   of the LuCI screens, not a flash in progress.
+
+   ![LuCI preflight confirmation with SHA-256 and separate Cancel and Continue buttons](screenshots/current/manual-update-preflight.png)
 4. For an actual upgrade, check recovery readiness, the image hash and
    configuration compatibility first. Retain settings only for a supported
    migration; never override a swconfig-to-DSA or image compatibility warning.

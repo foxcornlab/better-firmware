@@ -41,6 +41,11 @@ The owner supplied these examples of clipping. They are preserved for comparison
 - [Dashboard chart/table clipping](screenshots/reported/dashboard-clipping.png)
 - [Channel-plan clipping](screenshots/reported/channel-plan-clipping.png)
 
+## Manual update screens
+
+See the [illustrated manual update walkthrough](walkthrough.md#4-manual-update-from-openwrt-or-better-firmware)
+for the LuCI backup page, upload dialog and compatibility confirmation.
+
 ## Earlier captures and diagnostics
 
 The [archive directory](screenshots/archive) contains the earlier light/dark,
