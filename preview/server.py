@@ -30,7 +30,8 @@ if FRESH:
     for k in ('username','password','mtu'): defaults['network']['wan'].pop(k,None)
     for s in defaults['wireless'].values():
         if s['.type']=='wifi-device' or s['.name'].startswith('default_radio'):s['disabled']='1'
-state=State(defaults,ROOT/('.local/setup-simulator-state.json' if FRESH else '.local/simulator-state.json'))
+fresh_state='setup-simulator-state.json' if PORT==8090 else f'setup-simulator-state-{PORT}.json'
+state=State(defaults,ROOT/'.local'/(fresh_state if FRESH else 'simulator-state.json'))
 WRITABLE={'wireless','network','firewall','dhcp','adblock-fast','cortex'}
 READ_PASS={('session','login'),('session','access'),('session','get'),('luci','getFeatures'),('luci','getTimezones'),('luci','getInitList'),('luci','getLocaltime'),('luci','getMountPoints'),('luci.adblock-fast','getInitStatus'),('uci','get'),('uci','changes'),('uci','configs')}
 

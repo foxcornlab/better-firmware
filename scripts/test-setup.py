@@ -2,12 +2,14 @@
 """First-run browser tests against a dedicated synthetic loopback preview."""
 import http.client
 import json
+import os
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 from playwright.sync_api import sync_playwright
 
-BASE = 'http://127.0.0.1:8090'
+PORT = int(os.environ.get('C6_PREVIEW_PORT', '8090'))
+BASE = f'http://127.0.0.1:{PORT}'
 ROOT = Path(__file__).resolve().parents[1]
 DASHBOARD = BASE + '/cgi-bin/luci/admin/dashboard'
 
@@ -18,7 +20,7 @@ def rpc(obj, method, args=None):
         return json.load(r)['result'][1]
 
 def reset():
-    conn = http.client.HTTPConnection('127.0.0.1', 8090, timeout=10)
+    conn = http.client.HTTPConnection('127.0.0.1', PORT, timeout=10)
     conn.request('POST', '/simulator/reset', body=b'')
     response = conn.getresponse()
     assert response.status == 303
@@ -52,7 +54,9 @@ with sync_playwright() as pw:
         page = context.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(DASHBOARD)
-        page.get_by_role('button', name='Sign In', exact=True).click()
+        sign_in = page.get_by_role('button', name='Sign In', exact=True)
+        assert sign_in.bounding_box()['height'] >= 52
+        sign_in.click()
         page.get_by_role('heading', name='Secure your router').wait_for(timeout=20000)
         assert page.url.endswith('/admin/setup')
         page.get_by_label('New administrator password', exact=True).fill('example-admin-pass')
@@ -98,6 +102,17 @@ with sync_playwright() as pw:
             page.get_by_label('Wi-Fi password').fill('example-wifi-pass')
         page.get_by_role('button', name='Continue', exact=True).click()
         page.get_by_role('heading', name='Review and finish').wait_for()
+        for size in (320, 375, 390, 768, 1024, 1440):
+            page.set_viewport_size({'width': size, 'height': 900})
+            back = page.get_by_role('button', name='Back', exact=True).bounding_box()
+            primary = page.get_by_role('button', name='Apply and finish', exact=True).bounding_box()
+            assert min(back['height'], primary['height']) >= 46, (mode, size, back, primary)
+            gap = max(primary['x'] - back['x'] - back['width'],
+                      primary['y'] - back['y'] - back['height'])
+            assert gap >= 15.5, (mode, size, gap)
+            assert page.evaluate('document.documentElement.scrollWidth') <= size + 1, (mode, size)
+        page.set_viewport_size({'width': width, 'height': 900})
+        page.screenshot(path=str(ROOT / 'reports' / f'setup-review-{mode}.png'))
         for secret in ('example-admin-pass', 'example-isp-pass', 'example-wifi-pass', '02:00:00:00:00:01'):
             assert secret not in page.locator('body').inner_text()
         finish(page)
@@ -116,7 +131,8 @@ with sync_playwright() as pw:
         else:
             assert 'username' not in wan and 'password' not in wan
             assert radios['radio0']['disabled'] == '1'
-        assert 'example-admin-pass' not in (ROOT / '.local/setup-simulator-state.json').read_text()
+        state_file = 'setup-simulator-state.json' if PORT == 8090 else f'setup-simulator-state-{PORT}.json'
+        assert 'example-admin-pass' not in (ROOT / '.local' / state_file).read_text()
         context.close()
     assert not errors, errors
     reset()
