@@ -1,50 +1,37 @@
 # Better Firmware for TP-Link Archer C6 V3
 
-An unofficial development port of [dtechterminal's Cortex UI](https://github.com/dtechterminal/luci-cortex)
-to the official OpenWrt Archer C6 V3 hardware profile. **Development firmware only.
-It has not been boot-tested on a physical Archer C6.**
+Better Firmware is an unofficial firmware for the TP-Link Archer C6 V3,
+built on OpenWrt with the [Cortex interface](https://github.com/dtechterminal/luci-cortex).
+
+**Tested on a physical Archer C6 US v3.20.** The maintainer installed the
+v0.2.0 candidate, booted into Better Firmware, completed initial setup and
+reported the firmware working. See the [hardware test record](docs/validation/archer-c6-us-v3.20.md)
+for the tested build and what that result covers.
 
 Base: OpenWrt **25.12.7**, `ramips/mt7621`, `tplink_archer-c6-v3`, kernel 6.12.122.
-The initial intended device is Archer C6 US v3.20. Stock firmware acceptance and
-recovery on that exact revision remain untested. This is not a TP-Link release.
+This is not a TP-Link release.
 
 | Start here | What you get |
 | --- | --- |
-| [Launch the browser emulator](https://foxcornlab.github.io/better-firmware/emulator/) ([Cloudflare mirror](https://better-firmware-preview.pages.dev/emulator/)) | Use the actual LuCI/Cortex UI with synthetic router data and browser-local settings |
-| [Get a development build](#firmware-builds) | Factory and sysupgrade artifacts, package manifests, and checksums |
+| [Find firmware builds](#firmware-builds) | Factory and sysupgrade images, package manifests, and checksums |
+| [Read the installation guide](docs/installation.md) | Check your exact hardware and prepare wired access and recovery |
 | [Run the agent compatibility check](#ask-an-agent-to-help) | A copyable prompt for an install readiness report, not an automatic flash |
-| [Read the project guides](#project-guides) | Hardware limits, contributor instructions, and release status |
+| [View the interface gallery](docs/screenshots.md) | Light and dark themes on desktop and phone |
 
-## Interface preview
+## Interface
 
-**[Launch the emulator](https://foxcornlab.github.io/better-firmware/emulator/)** to try
-Wi-Fi and PPPoE edits, ad-block lists, mesh settings, and mock update staging.
-Use test values only. Apply and reload behave like the UI on a router, but all
-edits stay in this browser. Reset clears the sample settings. The site doesn't
-run an OpenWrt kernel, connect to a router, or flash firmware.
-
-The dashboard and settings below are captured from the Better Firmware UI with
-example data. They do not show a physically tested router.
-
-[![Better Firmware dashboard in light mode](docs/screenshots/current/dashboard-light-desktop.png)](https://foxcornlab.github.io/better-firmware/emulator/)
+[![Better Firmware dashboard in light mode](docs/screenshots/current/dashboard-light-desktop.png)](docs/screenshots/current/dashboard-light-desktop.png)
 
 | Wi-Fi · light | Internet · light |
 | --- | --- |
 | [![Wi-Fi channels and radios in light mode](docs/screenshots/current/wifi-light-desktop.png)](docs/screenshots/current/wifi-light-desktop.png) | [![Internet settings in light mode](docs/screenshots/current/internet-light-desktop.png)](docs/screenshots/current/internet-light-desktop.png) |
 
-[Open the full screenshot gallery](docs/screenshots.md) for phone screenshots,
-ad blocking, mesh, update settings, and the dark-theme comparison. There is
-also a [static screenshot gallery](https://foxcornlab.github.io/better-firmware/)
-if your browser does not support the emulator.
-
-**First-run setup:** [light desktop](docs/screenshots/current/setup-light-desktop.png) ·
-[dark phone](docs/screenshots/current/setup-dark-phone.png) ·
-[setup guide](docs/installation.md#first-sign-in-and-setup). These captures use
-dummy values in the local simulator; the public emulator opens to the dashboard.
+[Full screenshot gallery](docs/screenshots.md) · [First-run setup guide](docs/installation.md#first-sign-in-and-setup)
 
 ## Firmware builds
 
-**There is no hardware-validated release.** For development review, open
+For available images, see [GitHub Releases](https://github.com/foxcornlab/better-firmware/releases).
+To find a specific continuous-integration build, open
 [Better Firmware C6 build](https://github.com/foxcornlab/better-firmware/actions/workflows/build.yml),
 select a successful run, and download its `better-firmware-development-…` artifact.
 GitHub sign-in is required for artifact downloads. Artifacts expire after 14 days;
@@ -160,16 +147,11 @@ Backend/image checks currently use the original Mac's named Docker context.
 See [recorded development validation](docs/validation) and the known-issues file
 for actual results, including the responsive failure.
 
-Before a physical installation, obtain a USB-C Ethernet adapter, test wired
-access and a backup internet connection, preserve stock settings/credentials,
-and establish the exact stock recovery procedure. The official C6 metadata
-warns about swconfig-to-DSA configuration migration. Do not force an upgrade or
-assume an old configuration can be imported. Physical Wi-Fi country settings
-must match the actual location, rather than the US label alone.
-
-Remaining checks include boot/recovery, port mapping, both radios, real PPPoE,
-IPv6, mesh interoperability between OpenWrt peers, adblock memory use and sustained
-load. Report exact hardware revisions and distinguish build-only from boot-tested.
+Before installation, verify your exact revision, use wired access and have an
+alternate internet connection and stock recovery plan. Read the
+[hardware test record](docs/validation/archer-c6-us-v3.20.md) for the tested unit
+and remaining checks. Do not force an upgrade or assume old configuration can
+be imported across swconfig-to-DSA migration.
 
 ## Project guides
 
@@ -178,7 +160,7 @@ load. Report exact hardware revisions and distinguish build-only from boot-teste
   and [mesh limits](docs/mesh.md)
 - [Contributing](CONTRIBUTING.md), [automated checks](docs/validation), and
   [update and signing design](docs/updates.md)
-- [Browser preview branch](https://github.com/foxcornlab/better-firmware/tree/web-preview)
+- [Separate browser preview](https://foxcornlab.github.io/better-firmware/emulator/)
 
 ## Credits and licenses
 

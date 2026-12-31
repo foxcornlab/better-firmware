@@ -172,8 +172,19 @@ write(login_css,(OUT/login_css).read_text()+'''
 body.cx-blank .u-login-form .u-login-btn { margin-top: 12px; min-height: 52px; }
 ''')
 
-edit(V+'dashboard.js',"const fwState = u == null ? WAIT :", "const fwState = u == null ? _('Development build') :")
-edit(V+'dashboard.js', '`Cortex ${u?.installed?.release', '`Better Firmware ${u?.installed?.release')
+# Display the release bundled in this image, not a GitHub discovery status.
+# The dashboard works offline; the update page retains its own status.
+version_tag = json.loads((ROOT/'port/ota/version.json').read_text())['tag']
+assert re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', version_tag), version_tag
+dashboard = V+'dashboard.js'
+p = OUT/dashboard
+s, n = re.subn(r'(?ms)^\t\tconst u = this\.upd;\n.*?(?=^\t\tconst rel = b\.release)', '', p.read_text())
+assert n == 1, dashboard
+p.write_text(s)
+edit(dashboard, "[ `Cortex ${u?.installed?.release || ''}`.trim(),",
+     "[ _('Better Firmware'),", 1)
+edit(dashboard, "E('a', { 'class': `u-dfw${fwNew ? ' new' : ''}`, 'href': L.url('admin/settings/updates'), 'data-tip': fwTip }, [ fwState ])",
+     "E('a', { 'class': 'u-dfw', 'href': L.url('admin/settings/updates') }, [ " + json.dumps(version_tag) + " ])", 1)
 
 # Remove the calls widget from its registry and saved-layout selection.
 edit(C+'dashw.js', ", 'calls' ]", " ]")

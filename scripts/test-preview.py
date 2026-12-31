@@ -26,6 +26,10 @@ with sync_playwright() as pw:
   text=page.locator('body').inner_text()
   fatal=any(s in text for s in ['Unhandled exception','Cannot read properties','ReferenceError','Loading view…'])
   results.append({'page':path,'loaded':not fatal,'title':page.title(),'phone_menu':page.locator('#u-side').get_by_role('link',name='Phone',exact=True).count() if page.locator('#u-side').count() else 0})
+  if path=='dashboard':
+   tag=json.loads((ROOT/'port/ota/version.json').read_text())['tag']
+   badge=page.locator('.u-dfw')
+   results.append({'test':'bundled firmware version','loaded':badge.count()==1 and badge.inner_text()==tag and badge.get_attribute('href').endswith('/admin/settings/updates')})
   if path in ['dashboard','settings/wifi','settings/cybersecure','settings/internet']:
    page.screenshot(path=str(ROOT/'reports'/('preview-'+path.replace('/','-')+'.png')),full_page=True)
   if path=='settings/internet' and not fatal:
