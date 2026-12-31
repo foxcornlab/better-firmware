@@ -78,13 +78,33 @@ configuration/reconfiguration may be necessary; this project has not tested
 migration. Custom UI files must be included in every later image or a standard
 OpenWrt upgrade may replace them.
 
-After an approved physical install, set an administrator password through a
-trusted local connection, configure the correct local regulatory country, LAN
-and WAN/PPPoE details, and test both bands, DHCP/DNS, IPv6 and throughput. Enable
-one small adblock list first. Mesh and offload need separate compatibility tests.
-Confirm the running version and real connectivity; an upload/reboot alone does
-not prove success. Record results with the exact hardware revision and recovery
-test status, without exposing credentials.
+### First sign-in and setup
+
+On a clean installation, keep Ethernet connected and open the OpenWrt LAN
+address (normally `192.168.1.1`). The standard LuCI sign-in opens the Better
+Firmware setup guide on first login. The guide asks you to:
+
+1. Set a new administrator password. This is separate from the ISP and Wi-Fi
+   passwords and takes effect immediately.
+2. Choose automatic IP (DHCP), PPPoE, or keep the existing WAN settings. For
+   PPPoE, enter the ISP-supplied login and password. Only enter a WAN MAC override
+   if your provider requires it. For tagged VLANs, static IP, or advanced WAN
+   settings, use **Settings → Internet** after setup.
+3. Optionally choose your regulatory country and set the Wi-Fi name/password
+   for the stock LAN access points. Leave Wi-Fi unchanged to configure it later.
+4. Review and apply over Ethernet. Do not choose an unchecked apply when
+   reconnecting fails. Once settings are saved, open the dashboard to check WAN.
+
+An existing Better Firmware install that already completed setup is not
+prompted after an upgrade with config kept. Use **Settings → System → Maintenance
+→ Run setup again** if needed. The guide does not change the LAN IP, import a
+TP-Link backup, or treat saved settings as a working ISP connection.
+
+After an approved physical install, verify both Wi-Fi bands, WAN/PPPoE,
+DHCP/DNS, IPv6 and throughput, and confirm the running firmware version. Enable
+one small adblock list first. Mesh and offload need separate compatibility
+tests. Record results with exact hardware revision and recovery status, without
+exposing credentials.
 
 For a UI port to another router, the agent must repeat this process using that
 router's official OpenWrt profile, RAM/flash constraints, package support and

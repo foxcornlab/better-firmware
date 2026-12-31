@@ -37,6 +37,11 @@ ad blocking, mesh, update settings, and the dark-theme comparison. There is
 also a [static screenshot gallery](https://foxcornlab.github.io/better-firmware/)
 if your browser does not support the emulator.
 
+**First-run setup:** [light desktop](docs/screenshots/current/setup-light-desktop.png) ·
+[dark phone](docs/screenshots/current/setup-dark-phone.png) ·
+[setup guide](docs/installation.md#first-sign-in-and-setup). These captures use
+dummy values in the local simulator; the public emulator opens to the dashboard.
+
 ## Firmware builds
 
 **There is no hardware-validated release.** For development review, open

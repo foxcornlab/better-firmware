@@ -6,7 +6,7 @@ mutations are denied; no request is forwarded to a physical router.
 """
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
-import importlib.util,json,urllib.request,urllib.error,http.client,urllib.parse,shlex,copy
+import importlib.util,json,urllib.request,urllib.error,http.client,urllib.parse,shlex,copy,os
 from state import State
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('demo',ROOT/'upstream/luci-cortex/tools/ui/screenshots.py')
@@ -22,7 +22,15 @@ for c in demo.UCI.get('cortex',{}).values():
 defaults=copy.deepcopy(demo.UCI)
 defaults['adblock-fast']=json.loads((ROOT/'preview/adblock-defaults.json').read_text())
 defaults['cortex']={'setup':{'.type':'setup','.name':'setup','.index':0,'.anonymous':False,'done':'1'},'ui':{'.type':'ui','.name':'ui','.index':1,'.anonymous':False,'device_icons':'0'}}
-state=State(defaults,ROOT/'.local/simulator-state.json')
+FRESH=os.environ.get('C6_PREVIEW_FRESH') == '1'
+PORT=int(os.environ.get('C6_PREVIEW_PORT','8089'))
+if FRESH:
+    defaults['cortex']['setup']['done']='0'
+    defaults['network']['wan'].update(proto='dhcp')
+    for k in ('username','password','mtu'): defaults['network']['wan'].pop(k,None)
+    for s in defaults['wireless'].values():
+        if s['.type']=='wifi-device' or s['.name'].startswith('default_radio'):s['disabled']='1'
+state=State(defaults,ROOT/('.local/setup-simulator-state.json' if FRESH else '.local/simulator-state.json'))
 WRITABLE={'wireless','network','firewall','dhcp','adblock-fast','cortex'}
 READ_PASS={('session','login'),('session','access'),('session','get'),('luci','getFeatures'),('luci','getTimezones'),('luci','getInitList'),('luci','getLocaltime'),('luci','getMountPoints'),('luci.adblock-fast','getInitStatus'),('uci','get'),('uci','changes'),('uci','configs')}
 
@@ -57,7 +65,18 @@ class Server(BaseHTTPRequestHandler):
       elif obj=='system' and method in system:ans=system[method]
       elif obj.startswith(('cortex.voice','g2425g.','cortex.gpon','cortex.update')):return {'jsonrpc':'2.0','id':c.get('id'),'result':[4]}
       elif obj=='cortex.clientid' and method=='get_settings':ans={'device_icons':False}
-      elif obj=='cortex.setup' and method=='status':ans={'done':True}
+      elif obj=='cortex.setup' and method=='status':
+        ans={'done':state.applied['cortex']['setup'].get('done')=='1',
+             'password_set':bool(state.applied['cortex']['setup'].get('mock_admin_set')) or not FRESH}
+      elif FRESH and obj=='luci' and method=='setPassword':
+        # Never save the supplied admin password or forward an account change.
+        ok=args.get('username')=='root' and len(args.get('password','')) >= 8
+        if ok:
+          for cfg in (state.applied,state.values):cfg['cortex']['setup']['mock_admin_set']='1'
+          state.persist()
+        ans={'result':ok}
+      elif FRESH and obj=='iwinfo' and method=='countrylist':
+        ans={'results':[{'iso3166':'US','country':'United States'},{'iso3166':'IN','country':'India'}]}
       elif obj=='cortex.speedtest':return {'jsonrpc':'2.0','id':c.get('id'),'result':[4]}
       elif obj=='iwinfo' and method=='freqlist':
         five='1' in str(args.get('device','')) or '5g' in str(args.get('device',''))
@@ -85,7 +104,7 @@ class Server(BaseHTTPRequestHandler):
     body=self.rfile.read(int(self.headers.get('Content-Length','0'))) if self.command=='POST' else None
     if self.command=='POST':
       origin=self.headers.get('Origin')
-      if origin and origin!='http://127.0.0.1:8089':self.send_error(403,'Local simulator origin required');return
+      if origin and origin!=f'http://127.0.0.1:{PORT}':self.send_error(403,'Local simulator origin required');return
     action=self.path.split('?',1)[0]
     if self.command=='POST' and action=='/simulator/reset':
       state.reset();self.send_response(303);self.send_header('Location','/cgi-bin/luci/admin/dashboard');self.end_headers();return
@@ -124,5 +143,5 @@ class Server(BaseHTTPRequestHandler):
  do_POST=handle_all
 
 if __name__=='__main__':
- print('Better Firmware preview: http://127.0.0.1:8089/cgi-bin/luci/admin/dashboard',flush=True)
- ThreadingHTTPServer(('127.0.0.1',8089),Server).serve_forever()
+ print(f'Better Firmware preview: http://127.0.0.1:{PORT}/cgi-bin/luci/admin/dashboard',flush=True)
+ ThreadingHTTPServer(('127.0.0.1',PORT),Server).serve_forever()
