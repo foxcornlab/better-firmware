@@ -176,6 +176,10 @@ return baseclass.extend({
 	 * than PAGE_AGE, browsers without navigation events) is a normal page load.
 	 */
 	follow(tree, net) {
+		// The public simulator uses full navigations to its captured templates.
+		// Avoid competing with the router UI's delayed reload after Apply.
+		if (document.querySelector('script[src*="/lab.js"]'))
+			return;
 		const nav = window.navigation;
 		const main = byId('u-main');
 		const scrolls = new Map();

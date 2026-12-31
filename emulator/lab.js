@@ -17,7 +17,6 @@ document.addEventListener("DOMContentLoaded", () => {
   for(const [page,label] of Object.entries(pages)){
     const item=document.createElement("option");item.value=page;item.textContent=label;item.selected=page===here;select.append(item);
   }
-  select.addEventListener("change",()=>location.href=new URL("cgi-bin/luci/admin/"+select.value,root));
   const explain = document.createElement("span");
   explain.className="bf-lab-feedback"; explain.setAttribute("role","status");
   explain.hidden=true;
@@ -25,20 +24,44 @@ document.addEventListener("DOMContentLoaded", () => {
     explain.textContent="That screen isn't part of the browser demo. Choose an available screen below.";
     explain.hidden=false;
   }
+  function navigate(url) {
+    if (document.querySelector('#u-toast[data-kind="busy"]')) {
+      explain.textContent="Settings are being saved. Wait for Apply to finish, then try again.";
+      explain.hidden=false;
+      return false;
+    }
+    if (url.pathname !== location.pathname || url.search !== location.search)
+      document.documentElement.dataset.bfNavigating="1";
+    location.assign(url.href);
+    return true;
+  }
+  select.addEventListener("change",()=>{
+    if (!navigate(new URL("cgi-bin/luci/admin/"+select.value,root)))
+      select.value=here || "dashboard";
+  });
   document.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
     const link=event.target.closest("a[href]");
     if (!link) return;
     const url=new URL(link.href, root), admin=new URL("cgi-bin/luci/admin/",root);
-    if (url.origin !== root.origin || !url.pathname.startsWith(admin.pathname)) return;
+    if (url.origin !== root.origin) return;
+    if (url.pathname === admin.pathname.replace(/\/$/,"")) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      navigate(new URL("cgi-bin/luci/admin/dashboard",root));
+      return;
+    }
+    if (!url.pathname.startsWith(admin.pathname)) return;
     const screen=url.pathname.slice(admin.pathname.length).replace(/\/$/,"");
     if (screen === "settings/system") {
       event.preventDefault(); event.stopImmediatePropagation();
-      location.href=new URL("cgi-bin/luci/admin/settings/management"+url.hash,root);
+      navigate(new URL("cgi-bin/luci/admin/settings/management"+url.hash,root));
       return;
     }
-    if (!screen || Object.hasOwn(pages,screen)) return;
     event.preventDefault(); event.stopImmediatePropagation();
+    if (!screen || Object.hasOwn(pages,screen)) {
+      navigate(url);
+      return;
+    }
     const label=link.getAttribute("aria-label") || link.getAttribute("title") || link.textContent.trim() || "This screen";
     explain.textContent=label+" isn't part of the browser demo. Choose another screen below.";
     explain.hidden=false;
