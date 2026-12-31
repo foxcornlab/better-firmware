@@ -43,7 +43,7 @@ V = R+'view/cortex/'
 C = R+'cortex/'
 menu_file = OUT/'usr/share/luci/menu.d/luci-app-cortex.json'
 menu = json.loads(menu_file.read_text())
-remove = ['admin/webphone', 'admin/settings/hardware', 'admin/settings/phone', 'admin/setup', 'admin/settings/storage', 'admin/services/tailscale', 'admin/network/amneziawg']
+remove = ['admin/webphone', 'admin/settings/hardware', 'admin/settings/phone', 'admin/settings/storage', 'admin/services/tailscale', 'admin/network/amneziawg']
 menu = {k:v for k,v in menu.items() if not any(k == x or k.startswith(x+'/') for x in remove)}
 menu_file.write_text(json.dumps(menu, indent=2)+'\n')
 for rel in [V+'webphone.js', V+'set/phone.js', V+'setup.js', V+'set/storage.js', 'usr/share/rpcd/ucode/cortex-setup.uc']:
@@ -74,7 +74,21 @@ p=OUT/(C+'app.css');p.write_text(p.read_text()+'''\n/* C6: each band scrolls ind
 # Experimental 802.11s controls, with no mesh interface enabled by default.
 write(V+'set/mesh.js',(ROOT/'port/files/mesh.js').read_text())
 write('usr/share/rpcd/ucode/c6-mesh.uc',(ROOT/'port/files/mesh.uc').read_text())
-write('usr/share/rpcd/acl.d/c6-cortex.json',json.dumps({'c6-cortex':{'description':'C6 mesh capabilities and release status','read':{'ubus':{'c6.mesh':['status'],'c6.updates':['check']}},'write':{'ubus':{'c6.updates':['stage','cancel','install']}}}},indent=2)+'\n')
+write('usr/share/rpcd/acl.d/c6-cortex.json',json.dumps({'c6-cortex':{'description':'C6 setup, mesh and firmware updates','write':{'ubus':{'c6.updates':['stage','cancel','install']},'uci':['cortex']},'read':{'ubus':{'c6.mesh':['status'],'c6.updates':['check'],'cortex.setup':['status']},'uci':['cortex']}}},indent=2)+'\n')
+write(V+'setup.js',(ROOT/'port/files/setup.js').read_text())
+write(C+'set.css',(OUT/(C+'set.css')).read_text()+'''
+/* A short, fully stacked router onboarding on smaller screens. */
+.c6-first-run .u-wiz-body [role=status]:empty { display: none; }
+.c6-first-run .u-wiz-body .button-row { justify-content: flex-start; gap: 10px; margin-top: 16px; }
+@media (max-width: 768px) {
+ .c6-first-run .u-wiz-main { min-height: 0; }
+ .c6-first-run .u-wiz-main::after { display: none; }
+ .c6-first-run .u-wiz-head { margin-top: 12px; }
+}
+''')
+
+write('usr/share/rpcd/ucode/cortex-setup.uc',(ROOT/'port/files/setup.uc').read_text())
+menu['admin/setup']['depends']['acl']=['luci-app-cortex','c6-cortex']
 menu['admin/settings/mesh']={'title':'Mesh','order':35,'action':{'type':'view','path':'cortex/set/mesh'},'depends':{'acl':['luci-app-cortex','c6-cortex']}}
 menu_file.write_text(json.dumps(menu,indent=2)+'\n')
 
@@ -128,7 +142,7 @@ edit(internet, "[ [ _('Acceleration notes on GitHub'), `${hw.NOTES}hw-accel.md` 
 mgmt = V+'set/management.js'
 edit(mgmt, "\n\t\t\tthis.section('cwmp', _('TR-069'), this.cwmp()),", '')
 method(mgmt, 'cwmp', 'cwmp() { return []; },')
-edit(mgmt, "\n\t\t\tthis.row(_('Setup'), this.link('list-checks', _('Run setup again'), { href: L.url('admin/setup') })),", '')
+
 
 # Better Firmware signed release updater, separate from upstream device-specific updaters.
 write(V+'set/updates.js',(ROOT/'port/files/updates.js').read_text())
@@ -164,17 +178,35 @@ for p in (OUT/'usr/share/rpcd/acl.d').glob('luci-app-cortex*.json'):
 for p in (OUT/'etc/uci-defaults').glob('*luci-cortex*'):
     if p.name not in ['30_luci-theme-cortex', '80_luci-cortex-uhttpd', '81_luci-cortex-statistics']: p.unlink()
 edit('etc/uci-defaults/81_luci-cortex-statistics','pppoe-|pon[0-9]|wg|usbwan|','pppoe-|wg|')
-write('etc/uci-defaults/90-c6-cortex', """#!/bin/sh
-touch /etc/config/cortex
+write('etc/uci-defaults/90-c6-cortex', r"""#!/bin/sh
+[ -f /etc/config/cortex ] || touch /etc/config/cortex
+if [ "$(uci -q get cortex.setup)" != setup ]; then
+ uci -q set cortex.setup=setup
+fi
+case "$(uci -q get cortex.setup.done)" in
+ 0|1) ;;
+ *)
+  # Only first boot on an unconfigured router should open the guide.
+  pw=$(sed -n 's/^root:\([^:]*\):.*/\1/p' /etc/shadow)
+  case "$pw" in '!'*|'*'*) pw= ;; esac
+  host=$(uci -q get 'system.@system[0].hostname')
+  lan=$(uci -q get network.lan.ipaddr)
+  wan=$(uci -q get network.wan.proto)
+  done=1
+  case "$host:$lan:$wan" in
+   OpenWrt:192.168.1.1:dhcp|OpenWrt:192.168.1.1/24:dhcp)
+    [ -n "$pw" ] || done=0 ;;
+  esac
+  uci -q set "cortex.setup.done=$done" ;;
+esac
+[ "$(uci -q get 'system.@system[0].hostname')" != OpenWrt ] ||
+ uci -q set 'system.@system[0].hostname=Archer-C6'
 uci -q batch <<'EOF'
-set cortex.setup=setup
-set cortex.setup.done='1'
 set cortex.clientid=clientid
 set cortex.clientid.device_icons='0'
 set cortex.ui=ui
 set cortex.ui.device_icons='0'
 set luci.main.mediaurlbase='/luci-static/cortex'
-set system.@system[0].hostname='Archer-C6'
 commit cortex
 commit luci
 commit system

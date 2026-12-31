@@ -17,6 +17,9 @@ further improvements are deferred at the owner's request.
 - A newly enabled mesh interface appears with `?` as its Wi-Fi table name;
   the dedicated Mesh settings retain the configured mesh ID. Improve the shared
   Wi-Fi row label in the next phase.
+- The first-run setup guide passes local simulator checks; real first boot,
+  PPPoE login and physical Wi-Fi changes remain unverified. The public emulator
+  still opens to the dashboard.
 - The simulator has one shared local state. It does not model PPPoE authentication,
   DNS filtering, Wi-Fi disconnect/reconnect, mesh peers, a kernel or a bootloader.
   Simulated Apply succeeds without real connectivity rollback. Test values only.
