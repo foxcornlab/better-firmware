@@ -14,6 +14,7 @@ This is not a TP-Link release.
 | Start here | What you get |
 | --- | --- |
 | [Find firmware builds](#firmware-builds) | Factory and sysupgrade images, package manifests, and checksums |
+| [Follow the illustrated walkthrough](docs/walkthrough.md) | Install, run first-time setup, and update step by step |
 | [Read the installation guide](docs/installation.md) | Check your exact hardware and prepare wired access and recovery |
 | [Run the agent compatibility check](#ask-an-agent-to-help) | A copyable prompt for an install readiness report, not an automatic flash |
 | [View the interface gallery](docs/screenshots.md) | Light and dark themes on desktop and phone |
