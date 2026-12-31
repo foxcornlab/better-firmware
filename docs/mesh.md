@@ -25,3 +25,7 @@ and tested. Do not enable mesh across an untrusted peer or expose LAN unnecessar
 configuration and device compatibility need their own tests. This port does not
 claim seamless roaming, automatic topology optimization or centralized management.
 The simulator saves configuration only and never creates a radio link.
+
+The Mesh form shows radio, mesh ID, password and fixed channel only while
+backhaul is enabled. Disabling mesh retains those settings and does not change
+the radio channel. The wiring and DHCP notes can be expanded below the form.

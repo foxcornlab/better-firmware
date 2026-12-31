@@ -52,8 +52,9 @@ with sync_playwright() as pw:
  visit('settings/cybersecure');assert page.get_by_role('switch',name='Ad Blocking',exact=True).is_checked()
  assert page.get_by_role('checkbox',name='Hagezi - Pro',exact=True).is_checked()
  assert page.get_by_text('Active',exact=True).count();results.append({'test':'Ad blocking + list Apply, status and reload','passed':True})
- visit('settings/mesh');page.get_by_role('checkbox',name='Enable mesh backhaul',exact=True).check()
- page.get_by_role('textbox',name='Mesh password',exact=True).fill('example-mesh-key');page.get_by_role('textbox',name='Channel',exact=True).fill('6');apply()
+ visit('settings/mesh');assert not page.get_by_role('textbox',name='Fixed channel').is_visible()
+ page.get_by_role('checkbox',name='Enable mesh backhaul',exact=True).check()
+ page.get_by_label('Mesh password',exact=True).fill('example-mesh-key');page.get_by_role('textbox',name='Fixed channel',exact=True).fill('6');apply()
  assert rpc('get',{'config':'wireless','section':'c6_mesh'})['values']['mode']=='mesh'
  results.append({'test':'802.11s simulated configuration Apply','passed':True})
  visit('settings/updates');page.get_by_role('button',name='Try simulated update staging',exact=True).click()

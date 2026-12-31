@@ -77,6 +77,18 @@ write('usr/share/rpcd/ucode/c6-mesh.uc',(ROOT/'port/files/mesh.uc').read_text())
 write('usr/share/rpcd/acl.d/c6-cortex.json',json.dumps({'c6-cortex':{'description':'C6 setup, mesh and firmware updates','write':{'ubus':{'c6.updates':['stage','cancel','install']},'uci':['cortex']},'read':{'ubus':{'c6.mesh':['status'],'c6.updates':['check'],'cortex.setup':['status']},'uci':['cortex']}}},indent=2)+'\n')
 write(V+'setup.js',(ROOT/'port/files/setup.js').read_text())
 write(C+'set.css',(OUT/(C+'set.css')).read_text()+'''
+/* Keep the Mesh editor's actions below its fields instead of covering them. */
+.c6-mesh-page .u-ebar {
+ position: static; gap: 16px; margin: 24px 0 0; padding: 14px 0 0; background: transparent;
+}
+.c6-mesh-page .u-ebar .btn { min-height: 44px; margin: 0; }
+.c6-mesh-notes { margin-top: 18px; }
+.c6-mesh-notes summary { cursor: pointer; }
+.c6-mesh-notes p { margin-top: 8px; }
+@media (max-width: 768px) {
+ .u-set.c6-mesh-page { padding-top: 62px; }
+}
+
 /* A short, fully stacked router onboarding on smaller screens. */
 .c6-first-run .u-wiz-body [role=status]:empty { display: none; }
 /* Keep setup actions distinct from the fields and from each other. */
