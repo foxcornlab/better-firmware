@@ -22,9 +22,10 @@ further improvements are deferred at the owner's request.
   Simulated Apply succeeds without real connectivity rollback. Test values only.
 - The mesh capability probe detects a mesh mode in `iw phy` output, not every
   selected-radio/AP/mesh combination. Actual PHY and peer validation is open.
-- OTA installation, signing keys/verification, complete release-source packaging
-  and hardware upgrade/recovery tests are not complete. GitHub discovery and
-  simulated staging are available; no ready OTA release is published.
+- The signed OTA path is implemented and tested against mock GitHub and upgrade
+  services. The on-device install gate stays locked until hardware recovery is
+  verified. Actual download/flash/recovery and complete corresponding-source
+  packaging are pending; no signed stable OTA release is published.
 - There are no physical boot, port-map, radio, ISP, performance, memory or recovery
   results yet. Exact stock US v3.20 acceptance remains open.
 - Some developer helper commands still default to the original named Mac Docker
@@ -35,8 +36,8 @@ further improvements are deferred at the owner's request.
 1. Fix the remaining 1024px channel-widget overflow and mesh row name, strengthen
    tests, and rerun the complete interaction/responsive matrix in both themes.
 2. Review beginner/contributor onboarding from a clean clone on Linux and macOS.
-3. Complete the signed release/staging implementation and its failure tests using
-   the update design; keep installation gated until hardware recovery is proven.
+3. Test signed staging and recovery on the physical C6; keep installation gated
+   until that device can be recovered and a corresponding-source bundle is ready.
 4. Obtain wired access and a spare/recoverable test router; validate the actual
    US revision, mesh peers, memory and updates with recorded evidence.
 5. Build the requested landing page after the supported/experimental statuses and

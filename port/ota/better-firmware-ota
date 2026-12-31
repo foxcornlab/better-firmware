@@ -1,0 +1,160 @@
+#!/bin/sh
+# Device-side release staging. No branch snapshots, unverified downloads, or force upgrades.
+set -eu
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+umask 077
+repo=https://github.com/foxcornlab/better-firmware
+api=https://api.github.com/repos/foxcornlab/better-firmware/releases/latest
+root=/tmp/better-firmware-ota
+meta=/rom/usr/share/better-firmware/version.json
+pub=/rom/usr/share/better-firmware/release.pub
+arm=/etc/better-firmware-ota.enabled
+board_file=/tmp/sysinfo/board_name
+minbytes=1048576
+maxbytes=16121856
+json() { jsonfilter -i "$1" -e "@.$2" 2>/dev/null || true; }
+number() { printf '%s\n' "$1" | grep -Eq '^(0|[1-9][0-9]{0,9})$'; }
+hex() { printf '%s\n' "$1" | grep -Eq '^[a-f0-9]{64}$'; }
+tag_ok() { printf '%s\n' "$1" | grep -Eq '^v(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$'; }
+owner_mode() { ls -ldn "$1" 2>/dev/null | awk 'NR == 1 {print $3 ":" $1}'; }
+setup() {
+ if [ ! -e "$root" ]; then mkdir -m 700 "$root" || true; fi
+ [ -d "$root" ] && [ ! -L "$root" ] && [ "$(owner_mode "$root")" = '0:drwx------' ]
+}
+status_text() {
+ # All values are fixed messages or validated hex/numeric/tag strings, not server text.
+ printf '{"state":"%s","message":"%s","version":"%s","sha256":"%s"}\n' "$1" "$2" "${3:-}" "${4:-}" > "$root/status.new"
+ mv -f "$root/status.new" "$root/status.json"
+}
+lock() {
+ if ! mkdir "$root/lock" 2>/dev/null; then exit 1; fi
+ trap 'rmdir "$root/lock" 2>/dev/null || true' EXIT
+ trap 'exit 1' HUP INT TERM
+}
+clear_staged() { rm -f "$root/manifest.json" "$root/manifest.sig" "$root/image.bin" "$root/image.part" "$root/release.json"; }
+fail() { clear_staged; status_text error "$1"; exit 1; }
+installed() {
+ [ -f "$meta" ] && [ -f "$pub" ] && [ -f "$board_file" ] &&
+ [ "$(cat "$board_file")" = 'tplink,archer-c6-v3' ] &&
+ [ "$(json "$meta" board)" = 'tplink,archer-c6-v3' ] &&
+ [ "$(json "$meta" target)" = 'ramips/mt7621' ]
+}
+armed() {
+ [ -f "$arm" ] && [ ! -L "$arm" ] && [ "$(owner_mode "$arm")" = '0:-rw-------' ] &&
+ [ "$(cat "$arm")" = 'recovery-verified-v1' ]
+}
+can_install() { if installed && armed; then printf true; else printf false; fi; }
+get() {
+ # Remote filenames are fixed or derived from strictly validated signed fields.
+ # Bound time, body size, redirects and protocols. Firmware is not trusted by TLS alone.
+ /usr/bin/curl --fail --silent --show-error --location --max-redirs 3 --connect-timeout 8 \
+   --max-time "$3" --max-filesize "$4" --proto '=https' --proto-redir '=https' \
+   -o "$2" "$1" 2>/dev/null && [ "$(wc -c < "$2")" -le "$4" ]
+}
+manifest() {
+ # Check the detached signature over the exact bytes before parsing any manifest value.
+ /usr/bin/usign -V -q -p "$pub" -m "$root/manifest.json" -x "$root/manifest.sig" || return 1
+ m="$root/manifest.json"
+ tag="$(json "$m" tag)"; seq="$(json "$m" release_sequence)"
+ bytes="$(json "$m" bytes)"; sha="$(json "$m" sha256)"; asset="$(json "$m" asset)"
+ epoch="$(json "$m" config_epoch)"; issued="$(json "$m" issued_at)"; expires="$(json "$m" expires_at)"
+ current="$(json "$meta" release_sequence)"; now="$(date +%s)"
+ commit="$(json "$m" source_commit)"
+ [ "$(json "$m" schema)" = 1 ] && [ "$(json "$m" board)" = 'tplink,archer-c6-v3' ] &&
+ [ "$(json "$m" target)" = 'ramips/mt7621' ] &&
+ [ "$(json "$m" channel)" = stable ] &&
+ [ "$(json "$m" kind)" = sysupgrade ] &&
+ [ "$(json "$m" source_bundle)" = better-firmware-corresponding-source.tar.gz ] &&
+ hex "$(json "$m" source_sha256)" &&
+ printf '%s\n' "$commit" | grep -Eq '^[a-f0-9]{40}$' &&
+ tag_ok "$tag" && number "$current" && number "$seq" && [ "$seq" -le 2147483647 ] && [ "$seq" -gt "$current" ] &&
+ number "$epoch" && [ "$epoch" = "$(json "$meta" config_epoch)" ] &&
+ number "$bytes" && [ "$bytes" -ge "$minbytes" ] && [ "$bytes" -le "$maxbytes" ] &&
+ hex "$sha" && [ "$asset" = "better-firmware-${tag}-tplink_archer-c6-v3-sysupgrade.bin" ] &&
+ number "$issued" && number "$expires" && number "$now" &&
+ [ "$issued" -ge 1704067200 ] && [ "$issued" -le "$now" ] && [ "$now" -lt "$expires" ] &&
+ [ "$((expires - issued))" -le 7776000 ]
+}
+validate_image() {
+ [ -f "$root/image.bin" ] && [ ! -L "$root/image.bin" ] &&
+ [ "$(wc -c < "$root/image.bin")" -eq "$bytes" ] &&
+ [ "$(sha256sum "$root/image.bin" | cut -d ' ' -f1)" = "$sha" ] &&
+ /sbin/sysupgrade -T "$root/image.bin" > "$root/preflight.log" 2>&1
+}
+discover() {
+ installed || exit 1
+ get "$api" "$root/discover.json" 12 262144 || return 1
+ latest="$(json "$root/discover.json" tag_name)"
+ if ! tag_ok "$latest" || [ "$(json "$root/discover.json" prerelease)" != false ] || [ "$(json "$root/discover.json" draft)" != false ]; then return 1; fi
+ printf '%s\n' "$latest" > "$root/latest.new"
+ mv -f "$root/latest.new" "$root/latest"
+}
+latest_release() {
+ if [ -r "$root/latest" ]; then
+  t="$(cat "$root/latest")"
+  if tag_ok "$t" && [ "$t" != "$(json "$meta" tag)" ]; then printf '%s' "$t"; fi
+ fi
+}
+case "${1:-}" in
+ discover)
+  setup || exit 1
+  mkdir "$root/discover.lock" 2>/dev/null || exit 1
+  trap 'rmdir "$root/discover.lock" 2>/dev/null || true' EXIT
+  trap 'exit 1' HUP INT TERM
+  discover
+ ;;
+ watch)
+  # Only discovers stable tags. It never stages, writes flash or reboots.
+  sleep 120
+  while :; do "$0" discover || true; sleep 21600; done
+ ;;
+ status)
+  setup || exit 1
+  if [ -f "$root/status.json" ]; then
+   printf '{"can_install":%s,"current_release":"%s","latest_release":"%s","update":' "$(can_install)" "$(json "$meta" tag)" "$(latest_release)"
+   cat "$root/status.json"; printf '}\n'
+  else
+   printf '{"can_install":%s,"current_release":"%s","latest_release":"%s","update":{"state":"idle","message":"Check GitHub for a signed stable release."}}\n' "$(can_install)" "$(json "$meta" tag)" "$(latest_release)"
+  fi
+ ;;
+ stage)
+  setup || exit 1; lock
+  installed || fail 'This device or firmware is not eligible for Better Firmware OTA.'
+  clear_staged
+  status_text checking 'Checking GitHub releases.'
+  get "$api" "$root/release.json" 12 262144 || fail 'No reachable stable release was found on GitHub.'
+  release="$(json "$root/release.json" tag_name)"
+  tag_ok "$release" && [ "$(json "$root/release.json" prerelease)" = false ] &&
+    [ "$(json "$root/release.json" draft)" = false ] || fail 'GitHub has no supported stable release.'
+  if [ "$release" = "$(json "$meta" tag)" ]; then
+   clear_staged; status_text current 'This firmware is already on the current release.' "$release"; exit 0
+  fi
+  origin="$repo/releases/download/$release"
+  get "$origin/better-firmware-ota.json" "$root/manifest.json" 15 16384 &&
+  get "$origin/better-firmware-ota.json.sig" "$root/manifest.sig" 15 4096 &&
+  manifest && [ "$release" = "$tag" ] || fail 'The release manifest is missing, untrusted, expired or incompatible.'
+  available="$(df -k "$root" | awk 'NR==2 {print $4}')"
+  number "$available" && [ "$available" -ge "$(((bytes + 1023) / 1024 + 16384))" ] || fail 'Not enough free temporary storage to stage safely.'
+  status_text downloading 'Downloading the signed C6 sysupgrade image.' "$tag"
+  get "$origin/$asset" "$root/image.part" 180 "$bytes" || fail 'Firmware download was incomplete or rejected.'
+  mv -f "$root/image.part" "$root/image.bin"
+  validate_image || fail 'The image failed checksum, size or OpenWrt sysupgrade preflight.'
+  status_text ready 'Signature, image checksum and OpenWrt preflight passed. Nothing has been installed.' "$tag" "$sha"
+ ;;
+ cancel)
+  setup || exit 1; lock
+  clear_staged; status_text idle 'Staged firmware removed. Nothing has been installed.'
+ ;;
+ install)
+  setup || exit 1; lock
+  installed && armed || { status_text error 'OTA installation is locked until the hardware recovery check is complete.'; exit 1; }
+  [ "$(json "$root/status.json" state)" = ready ] &&
+  hex "${2:-}" && manifest && [ "$2" = "$sha" ] &&
+  validate_image || fail 'The approved image is no longer valid or no longer matches.'
+  status_text installing 'Installing the approved image. The router will reboot and temporarily disconnect.' "$tag" "$sha"
+  # Standard OpenWrt upgrade; keep compatible settings only. Never use -F.
+  /sbin/sysupgrade "$root/image.bin" > "$root/install.log" 2>&1 ||
+    fail 'OpenWrt did not accept installation. Check wired access before trying again.'
+ ;;
+ *) exit 2 ;;
+esac
