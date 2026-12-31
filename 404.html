@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Better Firmware — Open the simulator</title>
+<main>
+<h1>That Better Firmware page isn't available.</h1>
+<p id="detail">Open the simulator first, or go back to the project.</p>
+<p><a id="simulator" href="https://foxcornlab.github.io/better-firmware/emulator/">Open the simulator</a></p>
+<p><a href="https://github.com/foxcornlab/better-firmware">Back to Better Firmware on GitHub</a></p>
+</main>
+<script>
+const marker="/emulator/cgi-bin/luci/admin/";
+const index=location.pathname.indexOf(marker);
+if(index>=0){
+  const root=location.pathname.slice(0,index)+"/emulator/";
+  const screen=location.pathname.slice(index+marker.length).replace(/\/$/,"");
+  const target=new URL(location.origin);
+  target.pathname=root;
+  target.searchParams.set("screen",screen);
+  document.getElementById("simulator").href=target.href;
+  document.getElementById("detail").textContent="Opening the simulator for this screen…";
+  location.replace(target.href);
+}
+</script>
+</html>

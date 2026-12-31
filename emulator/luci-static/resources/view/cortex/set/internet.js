@@ -1,5 +1,6 @@
 /* Modified 2026-12-31 for the unofficial Archer C6 Cortex development port; see /usr/share/c6-cortex/NOTICE. */
 'use strict';
+'require cortex.dns as dns';
 'require view';
 'require dom';
 'require uci';
@@ -346,6 +347,7 @@ return view.extend({
 				!br && !pt && bridge.candidate() ? [ _('Bridge Mode'), () => brui.turnOn(this.snap) ] : null,
 				/* only when the router has it (package g2425g-passthrough) */
 				!pt && ptui.candidate(this.pts) ? [ _('Passthrough'), () => ptui.turnOn(this.snap) ] : null ]),
+			dns.editor(),
 			/* failover / load balance (package cortex-multiwan) */
 			this.mwan ? E('div', { 'id': 'u-multiwan' }, set.box(_('WAN Mode'), 'split', multiwan.settings(set, this.mwan,
 				() => multiwan.status().then((m) => { this.mwan = m; this.list(); })), null, 'internet-multiwan')) : '',

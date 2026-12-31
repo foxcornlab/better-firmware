@@ -829,15 +829,6 @@ return view.extend({
 		const ip4 = (ui?.['ipv4-address'] || [])[0]?.address;
 		const ip6 = this.uplinkIp6(s, ui);
 		const since = this.periodStart ? new Date(this.periodStart).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null;
-		const u = this.upd;
-		/* Cortex (this firmware's release) and the OpenWrt it is built on */
-		const fwNew = u?.compare == 'upgrade' || (u?.available && u?.compare == 'unknown' && u?.latest?.tag);
-		const fwState = u == null ? _('Development build') : fwNew ? _('Update Available') :
-			{ current: _('Up to date'), newer: _('Newer than the latest release'), unknown: _('Development build') }[u?.compare] ||
-			/* checked, and GitHub has no release to offer: nothing newer to install */
-			(!u?.latest && u?.last_check ? _('Up to date') : u?.error ? _('Could not check') : _('Not checked yet'));
-		const fwTip = u?.latest?.tag ? _('Latest release: %s').format(u.latest.tag) :
-			!u?.latest && u?.last_check ? _('No newer release is published.') : u?.error || null;
 		const rel = b.release || {};
 		const owRev = (/^r\d+(?:\+\d+)?/.exec(rel.revision || '') || [])[0];
 		const isp = this.isp?.enabled && this.isp.name ? this.isp : null;
@@ -871,8 +862,8 @@ return view.extend({
 				E('div', {}, cui.kv([
 					[ _('Gateway IP'), (s.lan?.['ipv4-address'] || [])[0]?.address || '-' ],
 					[ _('System Uptime'), this.uptimeEl ],
-					[ `Better Firmware ${u?.installed?.release || ''}`.trim(),
-						E('a', { 'class': `u-dfw${fwNew ? ' new' : ''}`, 'href': L.url('admin/settings/updates'), 'data-tip': fwTip }, [ fwState ]) ],
+					[ _('Better Firmware'),
+						E('a', { 'class': 'u-dfw', 'href': L.url('admin/settings/updates') }, [ "v0.2.1" ]) ],
 					[ `${rel.distribution || 'OpenWrt'} ${rel.version || ''}`.trim(), E('span', { 'data-tip': rel.revision || null }, [ owRev || '-' ]) ]
 				])),
 				E('div', { 'class': 'u-dsep' }),

@@ -1,6 +1,6 @@
 "use strict";
 document.addEventListener("DOMContentLoaded", () => {
-  const file = [...document.scripts].find((s)=>s.src.endsWith("/lab.js"));
+  const file = [...document.scripts].find((s)=>s.src && new URL(s.src).pathname.endsWith("/lab.js"));
   const root = new URL(".",file.src);
   const pages = {
     dashboard:"Dashboard", clients:"Clients", topology:"Topology", ports:"Ports",
@@ -18,6 +18,31 @@ document.addEventListener("DOMContentLoaded", () => {
     const item=document.createElement("option");item.value=page;item.textContent=label;item.selected=page===here;select.append(item);
   }
   select.addEventListener("change",()=>location.href=new URL("cgi-bin/luci/admin/"+select.value,root));
+  const explain = document.createElement("span");
+  explain.className="bf-lab-feedback"; explain.setAttribute("role","status");
+  explain.hidden=true;
+  if (new URLSearchParams(location.search).has("previewUnavailable")) {
+    explain.textContent="That screen isn't part of the browser demo. Choose an available screen below.";
+    explain.hidden=false;
+  }
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;
+    const link=event.target.closest("a[href]");
+    if (!link) return;
+    const url=new URL(link.href, root), admin=new URL("cgi-bin/luci/admin/",root);
+    if (url.origin !== root.origin || !url.pathname.startsWith(admin.pathname)) return;
+    const screen=url.pathname.slice(admin.pathname.length).replace(/\/$/,"");
+    if (screen === "settings/system") {
+      event.preventDefault(); event.stopImmediatePropagation();
+      location.href=new URL("cgi-bin/luci/admin/settings/management"+url.hash,root);
+      return;
+    }
+    if (!screen || Object.hasOwn(pages,screen)) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    const label=link.getAttribute("aria-label") || link.getAttribute("title") || link.textContent.trim() || "This screen";
+    explain.textContent=label+" isn't part of the browser demo. Choose another screen below.";
+    explain.hidden=false;
+  },true);
   const reset=document.createElement("button");reset.type="button";reset.textContent="Reset sample settings";
   reset.addEventListener("click",async()=>{
     if(!window.confirm("Reset all sample settings saved by this browser?"))return;
@@ -25,6 +50,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if(r.ok)location.reload();else msg.textContent="Reset failed; try reloading the emulator.";
   });
   const exit=document.createElement("a");exit.href=new URL("../",root);exit.textContent="Gallery";
-  notice.append(msg,select,reset,exit);document.body.append(notice);
+  notice.append(explain,msg,select,reset,exit);document.body.append(notice);
   new ResizeObserver(()=>document.documentElement.style.setProperty("--bf-lab-height",notice.offsetHeight+"px")).observe(notice);
 });

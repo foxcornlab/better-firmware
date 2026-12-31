@@ -1,3 +1,4 @@
+/* Modified 2026-12-31 for the unofficial Archer C6 Cortex development port; see /usr/share/c6-cortex/NOTICE. */
 'use strict';
 'require baseclass';
 'require dom';
@@ -221,6 +222,9 @@ return baseclass.extend({
 				return;
 			}
 
+			if (this.applySettled)
+				return;
+
 			scrolls.set(nav.currentEntry.key, [ window.scrollY, main.scrollTop ]);
 			ev.intercept({ scroll: 'manual', handler: () => new Promise((ok) => ok(this.open(tree, net, to))).then(() => {
 				const [ y, m ] = (back && scrolls.get(nav.currentEntry.key)) || [ 0, 0 ];
@@ -389,7 +393,8 @@ return baseclass.extend({
 			const text = (Array.isArray(content) ? '' : content?.textContent || '').trim();
 			const hit = /^notice\b/.test(t) && (!content ? [ '', 'busy', _('Applying changes…') ] : MAP.find((m) => m[0] && text.indexOf(m[0]) == 0));
 
-			menu.applying = !!hit && hit[1] != 'info';
+			menu.applying = hit?.[1] == 'busy';
+			menu.applySettled = hit?.[1] == 'ok';
 
 			if (hit) {
 				/* LuCI pauses polling while its dialog is up; keep that */

@@ -3,3 +3,9 @@
 .bf-lab a{display:inline-grid;place-items:center}.bf-lab button,.bf-lab select{cursor:pointer}
 body:has(.bf-lab){padding-bottom:calc(var(--bf-lab-height,52px) + 10px)!important}
 body:has(.bf-lab) .u-ebar,body:has(.bf-lab) .u-toast{bottom:calc(var(--bf-lab-height,52px) + 8px)!important}
+
+.bf-lab-feedback:not([hidden]){flex-basis:100%;text-align:center;color:#edffbe}
+@media(max-width:600px){
+ .bf-lab button,.bf-lab select,.bf-lab a{min-height:36px}
+ .bf-lab span:not(.bf-lab-feedback){flex-basis:100%;text-align:center}
+}
