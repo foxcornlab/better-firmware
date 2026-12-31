@@ -1,8 +1,9 @@
 # Agent-assisted install readiness
 
 Use this workflow to identify a candidate image and prepare a human-reviewed
-installation plan. This is not an unattended installer. No physical Archer C6
-has been validated by this project, and stock acceptance on US v3.20 is open.
+installation plan. This is not an unattended installer. Start with the
+[US v3.20 hardware test record](validation/archer-c6-us-v3.20.md) and check
+whether the tested build and installation route apply to your device.
 
 ## 1. Identify the device without touching it
 

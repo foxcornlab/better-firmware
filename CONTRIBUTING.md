@@ -1,6 +1,7 @@
 # Contributing
 
-This is an unofficial Archer C6 V3 development port. Hardware validation is open.
+This is an unofficial Archer C6 V3 firmware. See the
+[hardware test record](docs/validation/archer-c6-us-v3.20.md) for the tested build.
 Use the isolated local test fixture for UI work. A successful build does not prove
 that flashing is safe.
 

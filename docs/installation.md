@@ -1,7 +1,7 @@
 # Beginner and AI-assisted installation guide
 
-**This is a development project, not a ready-to-flash recommendation.** Its
-intended router is TP-Link Archer C6 V3, initially the US v3.20 unit. Other C6
+**The v0.2.0 candidate was tested on a physical TP-Link Archer C6 US v3.20.**
+See the [hardware test record](validation/archer-c6-us-v3.20.md). Other C6
 revisions and other routers require their own official profile and validation.
 Changing the stock TP-Link page into this UI is not a theme upload to stock:
 the interface runs on OpenWrt.
@@ -9,9 +9,8 @@ the interface runs on OpenWrt.
 ## Find the firmware build
 
 Use the [firmware build and artifact links](../README.md#firmware-builds) to
-find the development images, checksums and build metadata. There is no
-hardware-validated release for the US v3.20 unit. Do not flash solely because
-a build is available.
+find the images, checksums and build metadata. Match the exact image to your
+router and installation route before flashing.
 
 For AI-assisted work, start with [the project rules](../AGENTS.md), the
 [feature matrix](features.md) and [known issues](known-issues.md). Ask for the
@@ -61,7 +60,8 @@ shasum -a 256 -c sha256sums
 
 This guide intentionally does not invent a stock recovery filename/IP/button
 sequence or provide a force-flash command. Those must come from verified exact
-device instructions. The stock US v3.20 installation route remains untested here.
+device instructions. A successful install on one US v3.20 unit does not
+verify every stock firmware version or the full recovery path.
 
 ## Installation is a separate approved stage
 
