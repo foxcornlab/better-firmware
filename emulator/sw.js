@@ -149,11 +149,11 @@ self.addEventListener("fetch",(e)=>{
       if(!f.pages.includes(selected))return Response.redirect(new URL("?screen=dashboard&unavailable=1",root));
       const html=await fetch(new URL("pages/"+selected.replaceAll("/","-")+".html",root),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Missing preview screen");return r.text();});
       return new Response(html.replaceAll("__BF_SCOPE__",root.pathname)
-        .replaceAll("lab.js\"","lab.js?v=20270101\"")
-        .replaceAll("lab.css\"","lab.css?v=20270101\""),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","content-security-policy":"default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'","referrer-policy":"no-referrer"}});
+        .replaceAll("lab.js\"","lab.js?v=20270101b\"")
+        .replaceAll("lab.css\"","lab.css?v=20270101b\""),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","content-security-policy":"default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'","referrer-policy":"no-referrer"}});
     })().catch(()=>Response.redirect(new URL("?screenError=1",root))));return;
   }
-  if(e.request.method==="GET" && /^luci-static\/resources\/(?:menu-cortex\.js|cortex\/(?:dns\.js|set\.css)|view\/cortex\/(?:dashboard\.js|set\/internet\.js))$/.test(path)){
+  if(e.request.method==="GET" && /^luci-static\/resources\/(?:ui\.js|menu-cortex\.js|cortex\/(?:dns\.js|set\.css)|view\/cortex\/(?:dashboard\.js|set\/internet\.js))$/.test(path)){
     e.respondWith(fetch(e.request,{cache:"no-store"})); return;
   }
   if(e.request.method!=="POST")return;
