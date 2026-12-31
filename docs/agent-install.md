@@ -51,3 +51,25 @@ Stop on a model or region mismatch, missing checksums, unknown stock
 acceptance, missing recovery evidence, or lack of wired access. If anything
 suggests a different model, identify the official profile instead of trying
 the C6 image. Never mistake a public UI preview for a hardware test.
+
+## Ask an agent to help
+
+Copy this into a coding agent with access to a local copy of the repo, or
+ask it to clone the repo first. Start with a compatibility report, not a flash.
+
+```text
+Help me assess Better Firmware for my router:
+https://github.com/foxcornlab/better-firmware
+
+Read AGENTS.md and docs/agent-install.md. First ask for the exact model,
+hardware revision, region, and current firmware from the router label and UI.
+Do not ask for passwords, serial numbers, or a public upload of my backup.
+
+Verify the device against official OpenWrt documentation and the build metadata.
+Explain whether any factory or sysupgrade image applies. Check the artifact's
+SHA-256, and give me a wired-access, backup, and recovery checklist. Flag
+anything untested or missing and return READY FOR REVIEW or STOP with reasons.
+
+Do not connect to, change, reboot, or flash my router. Any installation is a
+separate decision after I review the exact image and recovery plan.
+```
