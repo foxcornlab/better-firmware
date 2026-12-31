@@ -7,18 +7,34 @@ for firmware artifacts and validation status.
 
 ## Current interface
 
-| Screen | Desktop | Phone |
-|---|---|---|
-| Dashboard | [Open](screenshots/dashboard-desktop.png) | [Open](screenshots/dashboard-phone.png) |
-| Wi-Fi / channel plan | [Open](screenshots/settings-wifi-desktop.png) | [Open](screenshots/settings-wifi-phone.png) |
-| PPPoE editor | [Open](screenshots/settings-internet-desktop.png) | — |
-| Ad blocking / list selection | [Open](screenshots/settings-cybersecure-desktop.png) | — |
-| Experimental 802.11s mesh | [Open](screenshots/settings-mesh-desktop.png) | — |
-| Firmware update settings | [Open](screenshots/settings-updates-desktop.png) | — |
+The light and dark modes were selected in the real LuCI/Cortex UI. Desktop
+captures use a 1440px viewport; phone captures use 390px. The public walkthrough
+shows these same reference screens alongside an independent sample exercise.
 
-![Better Firmware dashboard](screenshots/dashboard-desktop.png)
+| Screen | Light desktop | Dark desktop | Light phone | Dark phone |
+| --- | --- | --- | --- | --- |
+| Dashboard | [Open](screenshots/current/dashboard-light-desktop.png) | [Open](screenshots/current/dashboard-dark-desktop.png) | [Open](screenshots/current/dashboard-light-phone.png) | [Open](screenshots/current/dashboard-dark-phone.png) |
+| Wi-Fi / channel plan | [Open](screenshots/current/wifi-light-desktop.png) | [Open](screenshots/current/wifi-dark-desktop.png) | [Open](screenshots/current/wifi-light-phone.png) | [Open](screenshots/current/wifi-dark-phone.png) |
+| Internet | [Open](screenshots/current/internet-light-desktop.png) | [Open](screenshots/current/internet-dark-desktop.png) | – | – |
+| Ad blocking | [Open](screenshots/current/cybersecure-light-desktop.png) | [Open](screenshots/current/cybersecure-dark-desktop.png) | – | – |
+| Experimental mesh | [Open](screenshots/current/mesh-light-desktop.png) | [Open](screenshots/current/mesh-dark-desktop.png) | – | – |
+| Firmware updates | [Open](screenshots/current/updates-light-desktop.png) | [Open](screenshots/current/updates-dark-desktop.png) | – | – |
 
-![Better Firmware Wi-Fi on a phone](screenshots/settings-wifi-phone.png)
+### Desktop · light
+
+![Dashboard in light mode](screenshots/current/dashboard-light-desktop.png)
+
+![Wi-Fi settings in light mode](screenshots/current/wifi-light-desktop.png)
+
+### Phone · light
+
+<img src="screenshots/current/dashboard-light-phone.png" alt="Mobile dashboard in light mode" width="290"> <img src="screenshots/current/wifi-light-phone.png" alt="Mobile Wi-Fi settings in light mode" width="290">
+
+### Desktop · dark
+
+![Dashboard in dark mode](screenshots/current/dashboard-dark-desktop.png)
+
+The previous gallery images remain in `screenshots/` for existing links.
 
 ## Original reports
 

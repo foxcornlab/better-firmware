@@ -8,14 +8,26 @@ Base: OpenWrt **25.12.7**, `ramips/mt7621`, `tplink_archer-c6-v3`, kernel 6.12.1
 The initial intended device is Archer C6 US v3.20. Stock firmware acceptance and
 recovery on that exact revision remain untested. This is not a TP-Link release.
 
-- [Screenshots and reported layout problems](docs/screenshots.md)
-- [Available, experimental and missing features](docs/features.md)
-- [Beginner installation guide](docs/installation.md)
-- [AI-agent instructions](AGENTS.md)
-- [Known issues and next phase](docs/known-issues.md)
-- [GitHub update and release plan](docs/updates.md)
+| Start here | What you get |
+| --- | --- |
+| [Browse the web preview](https://foxcornlab.github.io/better-firmware/) ([Cloudflare mirror](https://better-firmware-preview.pages.dev/)) | Six UI screens, light and dark modes, and a browser-only Wi-Fi exercise |
+| [Get a development build](#firmware-builds) | Factory and sysupgrade artifacts, package manifests, and checksums |
+| [Run the agent compatibility check](#ask-an-agent-to-help) | A copyable prompt for an install readiness report, not an automatic flash |
+| [Read the project guides](#project-guides) | Hardware limits, contributor instructions, and release status |
 
-![Better Firmware dashboard](docs/screenshots/dashboard-desktop.png)
+## Interface preview
+
+The dashboard and settings below are captured from the Better Firmware UI with
+example data. They do not show a physically tested router.
+
+[![Better Firmware dashboard in light mode](docs/screenshots/current/dashboard-light-desktop.png)](https://foxcornlab.github.io/better-firmware/#dashboard)
+
+| Wi-Fi · light | Internet · light |
+| --- | --- |
+| [![Wi-Fi channels and radios in light mode](docs/screenshots/current/wifi-light-desktop.png)](docs/screenshots/current/wifi-light-desktop.png) | [![Internet settings in light mode](docs/screenshots/current/internet-light-desktop.png)](docs/screenshots/current/internet-light-desktop.png) |
+
+[Open the full screenshot gallery](docs/screenshots.md) for phone screenshots,
+ad blocking, mesh, update settings, and the dark-theme comparison.
 
 ## Firmware builds
 
@@ -32,6 +44,28 @@ route; a sysupgrade image is intended for an already compatible OpenWrt system.
 Read the [device and recovery checklist](docs/installation.md) before handling
 either image. A successful build and matching checksum do not establish that
 your router accepts the image.
+
+## Ask an agent to help
+
+Copy this into a coding agent with access to a local copy of the repo, or
+ask it to clone the repo first. Start with a compatibility report, not a flash.
+
+```text
+Help me assess Better Firmware for my router:
+https://github.com/foxcornlab/better-firmware
+
+Read AGENTS.md and docs/agent-install.md. First ask for the exact model,
+hardware revision, region, and current firmware from the router label and UI.
+Do not ask for passwords, serial numbers, or a public upload of my backup.
+
+Verify the device against official OpenWrt documentation and the build metadata.
+Explain whether any factory or sysupgrade image applies. Check the artifact's
+SHA-256, and give me a wired-access, backup, and recovery checklist. Flag
+anything untested or missing and return READY FOR REVIEW or STOP with reasons.
+
+Do not connect to, change, reboot, or flash my router. Any installation is a
+separate decision after I review the exact image and recovery plan.
+```
 
 ## Interface and features
 
@@ -123,6 +157,15 @@ must match the actual location, rather than the US label alone.
 Remaining checks include boot/recovery, port mapping, both radios, real PPPoE,
 IPv6, mesh interoperability between OpenWrt peers, adblock memory use and sustained
 load. Report exact hardware revisions and distinguish build-only from boot-tested.
+
+## Project guides
+
+- [Install readiness](docs/installation.md) and [agent handoff](docs/agent-install.md)
+- [Feature and validation matrix](docs/features.md), [known issues](docs/known-issues.md),
+  and [mesh limits](docs/mesh.md)
+- [Contributing](CONTRIBUTING.md), [automated checks](docs/validation), and
+  [update and signing design](docs/updates.md)
+- [Browser preview branch](https://github.com/foxcornlab/better-firmware/tree/web-preview)
 
 ## Credits and licenses
 
