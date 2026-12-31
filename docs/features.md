@@ -16,6 +16,7 @@ code/UI, not a measured hardware result.
 | 2.4 / 5 GHz | Official C6 profile | Both radios still need physical tests |
 | 6 GHz | Not supported by this C6 | Disabled upstream UI affordance is not a capability |
 | PPPoE username/password/MTU | Cortex editor + official PPPoE package | Edit, Apply and reload tested; no ISP authentication |
+| DNS profiles | Cloudflare + Google default; AdGuard, Custom and Automatic | dnsmasq primary/fallback tested offline; settings apply tested in the local simulator |
 | DHCP / static WAN | Included | Configuration UI; no real upstream link |
 | VLANs / LAN / DHCP / firewall | Generic OpenWrt controls | No physical packet forwarding test |
 | IPv6 | Official OpenWrt base + UI | Excitel prefix/delegation behaviour untested |

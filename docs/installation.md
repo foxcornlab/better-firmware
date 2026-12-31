@@ -106,6 +106,23 @@ one small adblock list first. Mesh and offload need separate compatibility
 tests. Record results with exact hardware revision and recovery status, without
 exposing credentials.
 
+### Change the router’s DNS
+
+Go to **Settings → Internet → DNS resolver**:
+
+| Profile | What it uses |
+| --- | --- |
+| **Cloudflare + Google** (fresh-install default) | [Cloudflare `1.1.1.1`](https://developers.cloudflare.com/1.1.1.1/ip-addresses/), then [Google `8.8.8.8`](https://developers.google.com/speed/public-dns/docs/using) if needed |
+| **AdGuard DNS** | [AdGuard’s ad- and tracker-filtering servers](https://adguard-dns.io/en/public-dns.html), `94.140.14.14` and `94.140.15.15` |
+| **Custom DNS** | Your primary IPv4 or IPv6 address, plus an optional alternate |
+| **Automatic** | DNS servers supplied by active network connections; use this if your ISP or VPN needs its own DNS |
+
+Upgrades with settings kept do not override your current DNS. The profile
+changes what the router forwards, not how your devices receive their LAN
+addresses. Local domain-specific forwarders are preserved. Devices with their
+own DNS or Private DNS can bypass it, and these profiles do not enable
+encrypted DNS.
+
 For a UI port to another router, the agent must repeat this process using that
 router's official OpenWrt profile, RAM/flash constraints, package support and
 recovery instructions. Do not reuse the C6 binary.
