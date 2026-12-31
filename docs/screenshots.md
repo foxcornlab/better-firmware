@@ -16,9 +16,10 @@ the actual interface with browser-local sample settings.
 | Dashboard | [Open](screenshots/current/dashboard-light-desktop.png) | [Open](screenshots/current/dashboard-dark-desktop.png) | [Open](screenshots/current/dashboard-light-phone.png) | [Open](screenshots/current/dashboard-dark-phone.png) |
 | Wi-Fi / channel plan | [Open](screenshots/current/wifi-light-desktop.png) | [Open](screenshots/current/wifi-dark-desktop.png) | [Open](screenshots/current/wifi-light-phone.png) | [Open](screenshots/current/wifi-dark-phone.png) |
 | First-run internet setup (local simulator) | [Open](screenshots/current/setup-light-desktop.png) | – | – | [Open](screenshots/current/setup-dark-phone.png) |
+| Setup review and buttons (local simulator) | [Open](screenshots/current/setup-review-light-desktop.png) | – | – | [Open](screenshots/current/setup-review-dark-phone.png) |
 | Internet | [Open](screenshots/current/internet-light-desktop.png) | [Open](screenshots/current/internet-dark-desktop.png) | – | – |
 | Ad blocking | [Open](screenshots/current/cybersecure-light-desktop.png) | [Open](screenshots/current/cybersecure-dark-desktop.png) | – | – |
-| Experimental mesh | [Open](screenshots/current/mesh-light-desktop.png) | [Open](screenshots/current/mesh-dark-desktop.png) | – | – |
+| Experimental mesh | [Open](screenshots/current/mesh-light-desktop.png) | [Open](screenshots/current/mesh-dark-desktop.png) | [Open](screenshots/current/mesh-light-phone.png) | [Open](screenshots/current/mesh-dark-phone.png) |
 | Firmware updates | [Open](screenshots/current/updates-light-desktop.png) | [Open](screenshots/current/updates-dark-desktop.png) | – | – |
 
 ### Desktop · light

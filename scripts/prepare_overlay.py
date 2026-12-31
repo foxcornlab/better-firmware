@@ -77,13 +77,46 @@ write('usr/share/rpcd/ucode/c6-mesh.uc',(ROOT/'port/files/mesh.uc').read_text())
 write('usr/share/rpcd/acl.d/c6-cortex.json',json.dumps({'c6-cortex':{'description':'C6 setup, mesh and firmware updates','write':{'ubus':{'c6.updates':['stage','cancel','install']},'uci':['cortex']},'read':{'ubus':{'c6.mesh':['status'],'c6.updates':['check'],'cortex.setup':['status']},'uci':['cortex']}}},indent=2)+'\n')
 write(V+'setup.js',(ROOT/'port/files/setup.js').read_text())
 write(C+'set.css',(OUT/(C+'set.css')).read_text()+'''
+/* Keep the Mesh editor's actions below its fields instead of covering them. */
+.c6-mesh-page .u-ebar {
+ position: static; gap: 16px; margin: 24px 0 0; padding: 14px 0 0; background: transparent;
+}
+.c6-mesh-page .u-ebar .btn { min-height: 44px; margin: 0; }
+.c6-mesh-notes { margin-top: 18px; }
+.c6-mesh-notes summary { cursor: pointer; }
+.c6-mesh-notes p { margin-top: 8px; }
+@media (max-width: 768px) {
+ .u-set.c6-mesh-page { padding-top: 62px; }
+}
+
 /* A short, fully stacked router onboarding on smaller screens. */
 .c6-first-run .u-wiz-body [role=status]:empty { display: none; }
-.c6-first-run .u-wiz-body .button-row { justify-content: flex-start; gap: 10px; margin-top: 16px; }
+/* Keep setup actions distinct from the fields and from each other. */
+.c6-first-run .u-wiz-body .button-row {
+ display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+ gap: 16px; margin: 28px 0 0;
+}
+.c6-first-run .u-wiz-body .btn {
+ display: inline-flex; align-items: center; justify-content: center;
+ min-height: 46px; padding: 10px 20px; margin: 0; white-space: normal; text-align: center;
+}
+.c6-first-run .u-wiz-body > a.btn { margin-top: 16px; }
+.c6-first-run .u-wiz-body .u-fctl > input,
+.c6-first-run .u-wiz-body .u-fctl > select,
+.c6-first-run .u-wiz-body .u-pw > input { min-height: 44px; }
+.c6-first-run .u-wiz-body .u-pw > input { padding-inline-end: 56px; }
+.c6-first-run .u-wiz-body .u-pw .u-pw-reveal {
+ inset-block-start: 0; inset-inline-end: 2px; width: 44px; height: 44px;
+}
 @media (max-width: 768px) {
  .c6-first-run .u-wiz-main { min-height: 0; }
  .c6-first-run .u-wiz-main::after { display: none; }
  .c6-first-run .u-wiz-head { margin-top: 12px; }
+ .c6-first-run .u-wiz-body .button-row { margin-top: 24px; }
+ .c6-first-run .u-wiz-body .button-row .cbi-button-positive { flex: 1 1 auto; }
+}
+@media (max-width: 360px) {
+ .c6-first-run .u-wiz-body .button-row .btn { flex: 1 1 100%; }
 }
 ''')
 
@@ -109,6 +142,12 @@ edit(C+'set.js', "const c = E('input', { 'type': 'checkbox', 'checked': val ? ''
 auth = 'usr/share/ucode/luci/template/themes/cortex/sysauth.ut'
 edit(auth, '(cx.scripts ?? [])', '(length(auth_assets) ? (cx.scripts ?? []) : [])')
 edit(auth, '{% if (cx.scripts): %}', '{% if (cx.scripts && length(auth_assets)): %}')
+login_css = 'www/luci-static/cortex/login.css'
+write(login_css,(OUT/login_css).read_text()+'''
+/* Give the first action a clear edge against the form on touch screens. */
+body.cx-blank .u-login-form .u-login-btn { margin-top: 12px; min-height: 52px; }
+''')
+
 edit(V+'dashboard.js',"const fwState = u == null ? WAIT :", "const fwState = u == null ? _('Development build') :")
 edit(V+'dashboard.js', '`Cortex ${u?.installed?.release', '`Better Firmware ${u?.installed?.release')
 
