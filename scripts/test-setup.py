@@ -100,6 +100,13 @@ with sync_playwright() as pw:
             page.get_by_role('button', name='Continue', exact=True).click()
             page.get_by_text('Enter a valid unicast MAC address, or leave it blank.').wait_for()
             page.get_by_role('textbox', name='WAN MAC address (optional)').fill('02:00:00:00:00:01')
+            mtu = page.get_by_role('textbox', name='PPPoE MTU (optional)', exact=True)
+            mtu.wait_for(timeout=8000)
+            assert mtu.input_value() == ''
+            mtu.fill('1493')
+            page.get_by_role('button', name='Continue', exact=True).click()
+            page.get_by_text('Enter a whole number from 1280 to 1492, or leave it blank.').wait_for()
+            mtu.fill('1480')
         for size in (320, 375, 390, 768, 1024, 1440):
             page.set_viewport_size({'width': size, 'height': 900})
             assert page.evaluate('document.documentElement.scrollWidth') <= size + 1, (mode, size)
@@ -143,6 +150,7 @@ with sync_playwright() as pw:
         assert ntp['enabled'] == '1' and 'time.cloudflare.com' in ntp['server']
         assert wan['device'] == 'wan' and wan['proto'] == proto
         if proto == 'pppoe':
+            assert wan['mtu'] == '1480'
             assert wan['username'] == 'lab@example.invalid' and wan['password'] == 'example-isp-pass'
             devices = rpc('uci', 'get', {'config': 'network', 'type': 'device'})['values']
             assert [d['macaddr'] for d in devices.values() if d.get('name') == 'wan'] == ['02:00:00:00:00:01']
@@ -152,7 +160,7 @@ with sync_playwright() as pw:
                 assert radios[f'radio{n}']['country'] == 'IN'
             assert radios['guest_radio1']['ssid'] == 'Cortex Guest'
         else:
-            assert 'username' not in wan and 'password' not in wan
+            assert 'username' not in wan and 'password' not in wan and 'mtu' not in wan
             assert radios['radio0']['disabled'] == '1'
         state_file = 'setup-simulator-state.json' if PORT == 8090 else f'setup-simulator-state-{PORT}.json'
         assert 'example-admin-pass' not in (ROOT / '.local' / state_file).read_text()
