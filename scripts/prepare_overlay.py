@@ -139,6 +139,13 @@ edit(C+'speedtest.js','schedule: () => callGetSchedule().catch(() => null),',"sc
 # Probe with the non-rejecting reader, then load only configurations present.
 edit(C+'data.js', 'uci.loadPackage(n).then(() => n, () => null)', 'callUci(n).then((v) => v && Object.keys(v).length ? n : null, () => null)')
 edit(C+'set.js', "const c = E('input', { 'type': 'checkbox', 'checked': val ? '' : null", "const c = E('input', { 'type': 'checkbox', 'aria-label': typeof label == 'string' ? label : null, 'checked': val ? '' : null")
+# Successful UCI confirmation must not eat rail clicks during the toast.
+# A click in this brief window goes through normal full-page navigation,
+# canceling the old page's scheduled reload rather than racing a soft swap.
+menu_js = R+'menu-cortex.js'
+edit(menu_js, "\t\t\tscrolls.set(nav.currentEntry.key", "\t\t\tif (this.applySettled)\n\t\t\t\treturn;\n\n\t\t\tscrolls.set(nav.currentEntry.key", 1)
+edit(menu_js, "menu.applying = !!hit && hit[1] != 'info';", "menu.applying = hit?.[1] == 'busy';\n\t\t\tmenu.applySettled = hit?.[1] == 'ok';")
+
 # The plain password form needs no authenticated LuCI startup. Starting LuCI
 # before sign-in on stable 25.12 invokes an unauthorized UCI read.
 auth = 'usr/share/ucode/luci/template/themes/cortex/sysauth.ut'
