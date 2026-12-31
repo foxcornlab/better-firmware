@@ -10,24 +10,32 @@ recovery on that exact revision remain untested. This is not a TP-Link release.
 
 | Start here | What you get |
 | --- | --- |
-| [Browse the web preview](https://foxcornlab.github.io/better-firmware/) ([Cloudflare mirror](https://better-firmware-preview.pages.dev/)) | Six UI screens, light and dark modes, and a browser-only Wi-Fi exercise |
+| [Launch the browser emulator](https://foxcornlab.github.io/better-firmware/emulator/) ([Cloudflare mirror](https://better-firmware-preview.pages.dev/emulator/)) | Use the actual LuCI/Cortex UI with synthetic router data and browser-local settings |
 | [Get a development build](#firmware-builds) | Factory and sysupgrade artifacts, package manifests, and checksums |
 | [Run the agent compatibility check](#ask-an-agent-to-help) | A copyable prompt for an install readiness report, not an automatic flash |
 | [Read the project guides](#project-guides) | Hardware limits, contributor instructions, and release status |
 
 ## Interface preview
 
+**[Launch the emulator](https://foxcornlab.github.io/better-firmware/emulator/)** to try
+Wi-Fi and PPPoE edits, ad-block lists, mesh settings, and mock update staging.
+Use test values only. Apply and reload behave like the UI on a router, but all
+edits stay in this browser. Reset clears the sample settings. The site doesn't
+run an OpenWrt kernel, connect to a router, or flash firmware.
+
 The dashboard and settings below are captured from the Better Firmware UI with
 example data. They do not show a physically tested router.
 
-[![Better Firmware dashboard in light mode](docs/screenshots/current/dashboard-light-desktop.png)](https://foxcornlab.github.io/better-firmware/#dashboard)
+[![Better Firmware dashboard in light mode](docs/screenshots/current/dashboard-light-desktop.png)](https://foxcornlab.github.io/better-firmware/emulator/)
 
 | Wi-Fi · light | Internet · light |
 | --- | --- |
 | [![Wi-Fi channels and radios in light mode](docs/screenshots/current/wifi-light-desktop.png)](docs/screenshots/current/wifi-light-desktop.png) | [![Internet settings in light mode](docs/screenshots/current/internet-light-desktop.png)](docs/screenshots/current/internet-light-desktop.png) |
 
 [Open the full screenshot gallery](docs/screenshots.md) for phone screenshots,
-ad blocking, mesh, update settings, and the dark-theme comparison.
+ad blocking, mesh, update settings, and the dark-theme comparison. There is
+also a [static screenshot gallery](https://foxcornlab.github.io/better-firmware/)
+if your browser does not support the emulator.
 
 ## Firmware builds
 

@@ -8,8 +8,8 @@ for firmware artifacts and validation status.
 ## Current interface
 
 The light and dark modes were selected in the real LuCI/Cortex UI. Desktop
-captures use a 1440px viewport; phone captures use 390px. The public walkthrough
-shows these same reference screens alongside an independent sample exercise.
+captures use a 1440px viewport; phone captures use 390px. The [public emulator](https://foxcornlab.github.io/better-firmware/emulator/) runs
+the actual interface with browser-local sample settings.
 
 | Screen | Light desktop | Dark desktop | Light phone | Dark phone |
 | --- | --- | --- | --- | --- |
