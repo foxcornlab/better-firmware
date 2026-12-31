@@ -12,9 +12,9 @@ digging through menus. Standard LuCI is still there for advanced settings.
 
 ## A look at the interface
 
-[![Light dashboard with network overview](docs/screenshots/current/dashboard-light-desktop.png)](docs/screenshots/current/dashboard-light-desktop.png)
-
-[![Dark Wi-Fi settings](docs/screenshots/current/wifi-dark-desktop.png)](docs/screenshots/current/wifi-dark-desktop.png)
+| Light dashboard | Dark Wi-Fi settings |
+| :--- | :--- |
+| <a href="docs/screenshots/current/dashboard-light-desktop.png"><img src="docs/screenshots/current/dashboard-light-desktop.png" width="320" alt="Light dashboard with network overview"></a> | <a href="docs/screenshots/current/wifi-dark-desktop.png"><img src="docs/screenshots/current/wifi-dark-desktop.png" width="320" alt="Dark Wi-Fi settings"></a> |
 
 [![View the full screenshot gallery](docs/assets/button-gallery.svg)](docs/gallery.md)
 
