@@ -86,13 +86,21 @@ Firmware setup guide on first login. The guide asks you to:
 
 1. Set a new administrator password. This is separate from the ISP and Wi-Fi
    passwords and takes effect immediately.
-2. Choose automatic IP (DHCP), PPPoE, or keep the existing WAN settings. For
+2. Confirm the router’s country or region and time zone. A single-zone region
+   selects its zone automatically; in a multi-zone region the wizard suggests
+   your device’s zone if it belongs there, otherwise it asks you to choose.
+   This works offline without IP geolocation. When WAN is up, NTP synchronizes
+   the clock but does not choose the time zone. Fresh installs use
+   [Cloudflare Time](https://developers.cloudflare.com/time-services/ntp/)
+   and OpenWrt’s assigned NTP Pool servers; existing NTP settings are kept.
+3. Choose automatic IP (DHCP), PPPoE, or keep the existing WAN settings. For
    PPPoE, enter the ISP-supplied login and password. Only enter a WAN MAC override
    if your provider requires it. For tagged VLANs, static IP, or advanced WAN
    settings, use **Settings → Internet** after setup.
-3. Optionally choose your regulatory country and set the Wi-Fi name/password
-   for the stock LAN access points. Leave Wi-Fi unchanged to configure it later.
-4. Review and apply over Ethernet. Do not choose an unchecked apply when
+4. Optionally set the Wi-Fi name and password for the LAN access points. The
+   chosen country controls Wi-Fi radio rules. Leave Wi-Fi unchanged to configure
+   it later.
+5. Review and apply over Ethernet. Do not choose an unchecked apply when
    reconnecting fails. Once settings are saved, open the dashboard to check WAN.
 
 An existing Better Firmware install that already completed setup is not

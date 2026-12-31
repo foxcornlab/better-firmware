@@ -76,6 +76,21 @@ write(V+'set/mesh.js',(ROOT/'port/files/mesh.js').read_text())
 write('usr/share/rpcd/ucode/c6-mesh.uc',(ROOT/'port/files/mesh.uc').read_text())
 write('usr/share/rpcd/acl.d/c6-cortex.json',json.dumps({'c6-cortex':{'description':'C6 setup, mesh and firmware updates','write':{'ubus':{'c6.updates':['stage','cancel','install']},'uci':['cortex']},'read':{'ubus':{'c6.mesh':['status'],'c6.updates':['check'],'cortex.setup':['status']},'uci':['cortex']}}},indent=2)+'\n')
 write(V+'setup.js',(ROOT/'port/files/setup.js').read_text())
+# IANA public-domain country mappings and browser legacy names. The installed
+# LuCI service still supplies the actual POSIX / DST rule used by the router.
+tzdata=ROOT/'port/tzdata'
+region_zones={}
+for line in (tzdata/'zone.tab').read_text().splitlines():
+    if not line or line.startswith('#'): continue
+    cc,_,name,*_ = line.split('\t')
+    region_zones.setdefault(cc,[]).append(name)
+tz_aliases={}
+for line in (tzdata/'backward').read_text().splitlines():
+    fields=line.split('#',1)[0].split()
+    if len(fields)==3 and fields[0]=='Link': tz_aliases[fields[2]]=fields[1]
+region_names=dict(line.split('\t',1) for line in (tzdata/'iso3166.tab').read_text().splitlines() if line and not line.startswith('#'))
+write(C+'setup-location.js', "'use strict';\n'require baseclass';\nreturn baseclass.extend("+json.dumps({'regions':region_zones,'aliases':tz_aliases,'names':region_names},separators=(',',':'))+');\n')
+
 write(C+'set.css',(OUT/(C+'set.css')).read_text()+'''
 /* Keep the DNS and Mesh actions below their fields instead of covering them. */
 .c6-dns-profile .u-ebar { position: static; gap: 16px; margin: 20px 0 0; padding: 12px 0 0; background: transparent; }
@@ -250,6 +265,14 @@ case "$(uci -q get cortex.setup.done)" in
     [ -n "$pw" ] || done=0 ;;
   esac
   uci -q set "cortex.setup.done=$done"
+  # On untouched installs keep OpenWrt's assigned pool and add Cloudflare.
+  # Do not rewrite an existing custom list or enable deliberately disabled NTP.
+  ntp_servers=$(uci -q get system.ntp.server)
+  if [ "$done" = 0 ] && [ "$(uci -q get system.ntp.enabled)" != 0 ] &&
+     [ "$ntp_servers" = "0.openwrt.pool.ntp.org 1.openwrt.pool.ntp.org 2.openwrt.pool.ntp.org 3.openwrt.pool.ntp.org" ]; then
+   uci -q add_list system.ntp.server='time.cloudflare.com'
+   uci -q commit system
+  fi
   # Keep existing dnsmasq forwarders and WAN DNS choices on upgrades.
   if [ "$done" = 0 ] && [ "$(uci -q get 'dhcp.@dnsmasq[0]')" = dnsmasq ] &&
      ! uci -q get 'dhcp.@dnsmasq[1]' >/dev/null &&

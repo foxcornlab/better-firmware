@@ -49,7 +49,9 @@ with sync_playwright() as pw:
     errors = []
     for mode, width in [('light', 1440), ('dark', 390)]:
         reset()
-        context = browser.new_context(color_scheme=mode, viewport={'width': width, 'height': 900})
+        zone_id, cc, posix = ('Asia/Kolkata', 'IN', 'IST-5:30') if mode == 'light' else (
+            'America/Los_Angeles', 'US', 'PST8PDT,M3.2.0,M11.1.0')
+        context = browser.new_context(color_scheme=mode, timezone_id=zone_id, viewport={'width': width, 'height': 900})
         context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(BASE + '/') else r.abort())
         page = context.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -66,8 +68,26 @@ with sync_playwright() as pw:
         assert not rpc('cortex.setup', 'status')['password_set']
         page.get_by_label('Confirm administrator password', exact=True).fill('example-admin-pass')
         page.get_by_role('button', name='Set password and continue').click()
-        page.get_by_role('heading', name='Connect to your provider').wait_for()
+        page.get_by_role('heading', name='Set your region and time').wait_for()
         page.reload(wait_until='networkidle')
+        page.get_by_role('heading', name='Set your region and time').wait_for()
+        region = page.get_by_role('combobox', name='Country or region')
+        time_zone = page.get_by_role('combobox', name='Time zone', exact=True)
+        assert region.input_value() == cc, (cc, region.input_value())
+        assert time_zone.input_value() == zone_id, (zone_id, time_zone.input_value())
+        if mode == 'light':
+            region.select_option('US')
+            # A multi-zone country doesn't get an arbitrary default when
+            # the browser is reporting the time zone of a different country.
+            assert time_zone.input_value() == ''
+            page.get_by_role('button', name='Continue', exact=True).click()
+            page.get_by_text('Select your time zone.', exact=True).wait_for()
+            time_zone.select_option('America/New_York')
+            assert time_zone.input_value() == 'America/New_York'
+            region.select_option('IN')
+            assert time_zone.input_value() == zone_id
+        page.screenshot(path=str(ROOT / 'reports' / f'setup-location-{mode}.png'))
+        page.get_by_role('button', name='Continue', exact=True).click()
         page.get_by_role('heading', name='Connect to your provider').wait_for()
         proto = 'pppoe' if mode == 'light' else 'dhcp'
         page.get_by_role('combobox', name='Internet connection type').select_option(proto)
@@ -96,8 +116,7 @@ with sync_playwright() as pw:
         if proto == 'pppoe':
             page.get_by_role('checkbox', name='Set up Wi-Fi now').check()
             page.get_by_role('button', name='Continue', exact=True).click()
-            page.get_by_text('Select where this router is used.').wait_for()
-            page.get_by_role('combobox', name='Country or region').select_option('IN')
+            page.get_by_text('Enter a WiFi name of 1–32 bytes.').wait_for()
             page.get_by_role('textbox', name='Wi-Fi name').fill('C6 Setup Test')
             page.get_by_label('Wi-Fi password').fill('example-wifi-pass')
         page.get_by_role('button', name='Continue', exact=True).click()
@@ -118,6 +137,10 @@ with sync_playwright() as pw:
         finish(page)
         wan = rpc('uci', 'get', {'config': 'network', 'section': 'wan'})['values']
         radios = rpc('uci', 'get', {'config': 'wireless'})['values']
+        system = next(iter(rpc('uci', 'get', {'config': 'system', 'type': 'system'})['values'].values()))
+        assert system['zonename'] == zone_id and system['timezone'] == posix, system
+        ntp = rpc('uci', 'get', {'config': 'system', 'section': 'ntp'})['values']
+        assert ntp['enabled'] == '1' and 'time.cloudflare.com' in ntp['server']
         assert wan['device'] == 'wan' and wan['proto'] == proto
         if proto == 'pppoe':
             assert wan['username'] == 'lab@example.invalid' and wan['password'] == 'example-isp-pass'
@@ -136,4 +159,4 @@ with sync_playwright() as pw:
         context.close()
     assert not errors, errors
     reset()
-    print('First-run PPPoE/MAC/Wi-Fi and DHCP/keep-Wi-Fi passed in the Mac simulator, using dummy credentials.')
+    print('First-run region, local time zone, NTP defaults, PPPoE/MAC/Wi-Fi, and DHCP/keep-Wi-Fi passed in the Mac simulator, using dummy credentials.')

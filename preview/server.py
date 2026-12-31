@@ -26,6 +26,7 @@ FRESH=os.environ.get('C6_PREVIEW_FRESH') == '1'
 PORT=int(os.environ.get('C6_PREVIEW_PORT','8089'))
 if FRESH:
     defaults['cortex']['setup']['done']='0'
+    defaults['system']['ntp']['server'].append('time.cloudflare.com')
     for section in defaults['dhcp'].values():
         if section['.type']=='dnsmasq':
             section.update(server=['1.1.1.1','8.8.8.8'], noresolv='1', strictorder='1')
@@ -35,7 +36,7 @@ if FRESH:
         if s['.type']=='wifi-device' or s['.name'].startswith('default_radio'):s['disabled']='1'
 fresh_state='setup-simulator-state.json' if PORT==8090 else f'setup-simulator-state-{PORT}.json'
 state=State(defaults,ROOT/'.local'/(fresh_state if FRESH else 'simulator-state.json'))
-WRITABLE={'wireless','network','firewall','dhcp','adblock-fast','cortex'}
+WRITABLE={'wireless','network','firewall','dhcp','adblock-fast','cortex','system'}
 READ_PASS={('session','login'),('session','access'),('session','get'),('luci','getFeatures'),('luci','getTimezones'),('luci','getInitList'),('luci','getLocaltime'),('luci','getMountPoints'),('luci.adblock-fast','getInitStatus'),('uci','get'),('uci','changes'),('uci','configs')}
 
 class Server(BaseHTTPRequestHandler):
