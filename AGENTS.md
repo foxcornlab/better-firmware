@@ -43,6 +43,9 @@ package manifests matter; do not silently substitute a newer OpenWrt release.
 
 ## Physical installation handoff
 
+For the compatibility-only agent workflow and standard readiness report, read
+`docs/agent-install.md`. Start here when invoked from the README prompt.
+
 Read `docs/installation.md` before advising a beginner. Identify exact model,
 hardware revision, region and stock firmware. Verify the official device-specific
 installation/recovery instructions. Match board metadata and SHA-256 values.

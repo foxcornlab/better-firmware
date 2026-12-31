@@ -26,7 +26,10 @@ exact image, supporting checks and unresolved device risks before any install.
    does not cover your exact stock situation, resolve that gap before proceeding.
 3. Use Ethernet from a computer. A Mac without a port needs a working USB-C
    Ethernet adapter. OpenWrt Wi-Fi may initially be disabled. Do not rely on
-   the Wi-Fi connection being flashed as your only management path.
+   the Wi-Fi connection being flashed as your only management path. A mobile
+   hotspot is only an internet fallback; it does not provide wired access to
+   the router. Before proceeding, turn the computer’s Wi-Fi off and verify
+   that the stock router management page still loads over the LAN cable.
 4. Download a stock backup and record settings separately: PPPoE username/key,
    WAN VLAN, MTU, MAC binding if required, DNS, LAN address/DHCP, SSIDs and IPv6.
    Keep backups private and outside the repository. Stock binary backups cannot
