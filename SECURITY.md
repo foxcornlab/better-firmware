@@ -10,6 +10,7 @@ telemetry and stores test credentials in `.local`. Do not expose it publicly.
 It never forwards configuration mutations to an actual router or to Docker.
 Only the defined simulated UCI store changes during browser edits.
 
-Firmware builds are experimental and untested on physical hardware. OTA checks
-are informational. Firmware installation is not implemented by the GitHub-check
-backend. See the release gates in `docs/updates.md`.
+See the [hardware test record](docs/validation/archer-c6-us-v3.20.md) for the
+physically tested build. Checking GitHub does not install an update. Signed OTA
+installation is locked until wired recovery is verified and a user approves the
+staged image. See [the OTA release gates](docs/updates.md).
