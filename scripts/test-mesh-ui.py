@@ -70,11 +70,12 @@ with sync_playwright() as pw:
                 title = page.get_by_text('OpenWrt Mesh', exact=True).bounding_box()
                 assert nav and title['y'] >= nav['y'] + nav['height'], (mode, width, nav, title)
             assert page.evaluate('document.documentElement.scrollWidth') <= width + 1, (mode, width)
+        for shot_name, shot_width in [('desktop', 1440), ('phone', 390)]:
+            page.set_viewport_size({'width': shot_width, 'height': 950})
+            page.locator('#u-side').wait_for(state='hidden' if shot_width <= 768 else 'visible')
+            page.locator('label').filter(has_text='Connect compatible').first.scroll_into_view_if_needed()
+            page.screenshot(path=str(ROOT / 'reports' / f'mesh-{mode}-{shot_name}.png'), full_page=True)
         page.set_viewport_size({'width': size, 'height': 950})
-        if size <= 768:
-            page.locator('#u-side').wait_for(state='hidden')
-        page.locator('label').filter(has_text='Connect compatible').first.scroll_into_view_if_needed()
-        page.screenshot(path=str(ROOT / 'reports' / f'mesh-{mode}-enabled.png'), full_page=True)
         with page.expect_response(lambda r: '/admin/uci/apply_' in r.url and r.status in (200,204)):
             apply.click()
         page.get_by_text('Changes applied', exact=True).wait_for(timeout=20000)
