@@ -28,18 +28,4 @@ $("#screens").addEventListener("click",(event) => {
 $("#theme").addEventListener("click",() => {
   theme = theme === "light" ? "dark" : "light"; save("bf-theme",theme); render();
 });
-const defaultName = "Better Firmware Lab";
-$("#ssid").value = read("bf-ssid") || defaultName;
-$("#sample").addEventListener("submit",(event) => {
-  event.preventDefault();
-  const name = $("#ssid").value.trim();
-  if (!name) { $("#status").textContent = "Enter an example network name."; return; }
-  $("#status").textContent = save("bf-ssid",name)
-    ? "Sample saved in this browser." : "Browser storage is unavailable. Nothing was saved.";
-});
-$("#reset").addEventListener("click",() => {
-  try { localStorage.removeItem("bf-ssid"); } catch {}
-  $("#ssid").value = defaultName;
-  $("#status").textContent = "Example network name restored.";
-});
 render();

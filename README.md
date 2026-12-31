@@ -1,17 +1,36 @@
-# Better Firmware browser preview
+# Better Firmware browser emulator and gallery
 
-Public preview of the Archer C6 V3 interface with example data. The six screens
-come from the local LuCI test environment. This site is a static walkthrough,
-with a browser-only Wi-Fi save exercise. It is not the Docker/LuCI test server
-and it cannot connect to or configure hardware.
+[GitHub Pages](https://foxcornlab.github.io/better-firmware/emulator/) ·
+[Cloudflare Pages](https://better-firmware-preview.pages.dev/emulator/)
 
-The firmware and contributor-only test runtime live on [main](https://github.com/foxcornlab/better-firmware/tree/main).
-This branch itself is the root source for GitHub Pages and for the Cloudflare
-Pages deployment. The following command uploads only static website files:
+This branch serves the actual Better Firmware LuCI/Cortex interface with a
+browser-local substitute for router RPCs. The renderer, form controls, dialogs,
+Apply workflow, and theme controls are the same client code used by the real UI.
+The public emulator is not a full OpenWrt virtual machine and does not run kernel,
+radio, PPPoE, firewall, or firmware-install operations.
+
+Settings are saved in IndexedDB for each browser profile. The worker recognizes
+a fixed set of sample-data operations and never proxies a visitor's requests to
+a server or network device. Use test values only, and select **Reset sample
+settings** to clear the local fixture. Modern browsers require HTTPS (or
+localhost) for the service worker.
+
+Firmware and the Docker-based development test runtime live on
+[main](https://github.com/foxcornlab/better-firmware/tree/main). The captured
+templates and fixture data are sourced exclusively from the synthetic local
+container. Never export from a physical router or expose the local Python proxy
+publicly. See [upstream notices](emulator/licenses/SOURCES.md).
+
+## Local and hosted testing
+
+From this branch, run `python3 -m http.server 8091 --bind 127.0.0.1` and open
+`http://127.0.0.1:8091/emulator/`. With Playwright/Chromium installed, run
+`python3 tools/test-emulator.py http://127.0.0.1:8091/`.
+
+The GitHub Pages source is this branch root. To update the direct Cloudflare
+Pages deployment, build from this branch:
 
 ```sh
-output=$(mktemp -d)
-cp index.html style.css app.js "$output/"
-cp -R assets "$output/"
-wrangler pages deploy "$output" --project-name better-firmware-preview --branch web-preview --commit-hash "$(git rev-parse HEAD)"
+sh build.sh
+npx --yes wrangler@4.50.0 pages deploy dist --project-name better-firmware-preview --branch web-preview --commit-hash "$(git rev-parse HEAD)"
 ```

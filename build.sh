@@ -2,4 +2,4 @@
 set -eu
 mkdir -p dist
 cp index.html style.css app.js dist/
-cp -R assets dist/
+cp -R assets emulator dist/
