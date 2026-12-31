@@ -151,5 +151,4 @@ it applies to your exact stock firmware and region before following it.
 ![DNS resolver options in Internet settings](screenshots/current/dns-light-desktop.png)
 
 For more detail, see [installation requirements](installation.md),
-[feature availability](features.md), [known issues](known-issues.md), and the
-[full light and dark screenshot gallery](screenshots.md).
+[feature availability](features.md) and [known issues](known-issues.md).
