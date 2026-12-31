@@ -2,20 +2,36 @@
 const root = new URL(self.registration.scope);
 const safeKey = /^[a-zA-Z0-9_.@:\[\]-]{1,128}$/;
 const writable = new Set(["wireless","network","firewall","dhcp","adblock-fast","cortex"]);
-const clone = structuredClone;
+const clone = typeof structuredClone === "function"
+  ? structuredClone : (value) => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 const canonical = (o) => Array.isArray(o) ? "[" + o.map(canonical).join(",") + "]"
   : o && typeof o === "object" ? "{" + Object.keys(o).sort().map(k=>JSON.stringify(k)+":"+canonical(o[k])).join(",") + "}"
   : JSON.stringify(o);
-const env = Promise.all(["data/fixtures.json","data/defaults.json"].map(path=>fetch(new URL(path,root)).then(r=>{
-  if(!r.ok)throw Error("Missing emulator data: "+path); return r.json();
-})));
-const db = new Promise((resolve,reject)=>{
-  const req=indexedDB.open("better-firmware-emulator:"+root.pathname,1);
-  req.onupgradeneeded=()=>req.result.createObjectStore("settings");
-  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-});
+let fixtures;
+function environment() {
+  return fixtures ??= Promise.all(["data/fixtures.json","data/defaults.json"].map(path =>
+    fetch(new URL(path, root), {cache:"no-store"}).then(r => {
+      if (!r.ok) throw Error("Missing emulator data: " + path);
+      return r.json().then(value => {
+        if (!value || typeof value !== "object" ||
+            (path.endsWith("fixtures.json") && !Array.isArray(value.pages)))
+          throw Error("Invalid emulator data: " + path);
+        return value;
+      });
+    })
+  )).catch(error => { fixtures = undefined; throw error; });
+}
+let db;
+function openDb() {
+  return db ??= new Promise((resolve,reject)=>{
+    const req=indexedDB.open("better-firmware-emulator:"+root.pathname,1);
+    req.onupgradeneeded=()=>req.result.createObjectStore("settings");
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
 function storage(mode,action){
-  return db.then(d=>new Promise((res,rej)=>{
+  return openDb().then(d=>new Promise((res,rej)=>{
     const tx=d.transaction("settings",mode);const req=action(tx.objectStore("settings"));
     tx.oncomplete=()=>res(req.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);
   }));
@@ -116,22 +132,33 @@ self.addEventListener("fetch",(e)=>{
   if(u.origin!==root.origin||!u.pathname.startsWith(root.pathname))return;
   const path=u.pathname.slice(root.pathname.length);
   if(e.request.method==="GET"&&(path.startsWith("ubus/subscribe/")||path.includes("/ubus/subscribe/"))){e.respondWith(new Response(null,{status:204}));return;}
+  if (e.request.method === "GET" && path === "health") {
+    e.respondWith(Promise.all([environment(), storage("readonly", s=>s.get("uci"))])
+      .then(()=>reply({ready:true}), ()=>reply({ready:false},503)));
+    return;
+  }
   if(e.request.method==="GET"&&path.startsWith("cgi-bin/luci")){
     e.respondWith((async()=>{
-      const [f]=await env;
+      const [f]=await environment();
       if(path.endsWith("/admin/menu")){
         const menu=f.extra["/cgi-bin/luci/admin/menu"];
         return menu?new Response(menu[1],{headers:{"content-type":menu[0]}}):reply({});
       }
-      const selected=path.split("/admin/")[1]?.replace(/\/$/,"")||"dashboard";
-      if(!f.pages.includes(selected))return new Response("This screen is not available in the browser emulator.",{status:404,headers:{"content-type":"text/plain"}});
-      const html=await fetch(new URL("pages/"+selected.replaceAll("/","-")+".html",root)).then(r=>r.text());
-      return new Response(html.replaceAll("__BF_SCOPE__",root.pathname),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","content-security-policy":"default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'","referrer-policy":"no-referrer"}});
-    })());return;
+      const requested=path.split("/admin/")[1]?.replace(/\/$/,"")||"dashboard";
+      const selected=requested==="settings/system"?"settings/management":requested;
+      if(!f.pages.includes(selected))return Response.redirect(new URL("?screen=dashboard&unavailable=1",root));
+      const html=await fetch(new URL("pages/"+selected.replaceAll("/","-")+".html",root),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Missing preview screen");return r.text();});
+      return new Response(html.replaceAll("__BF_SCOPE__",root.pathname)
+        .replaceAll("lab.js\"","lab.js?v=20270101\"")
+        .replaceAll("lab.css\"","lab.css?v=20270101\""),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","content-security-policy":"default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'","referrer-policy":"no-referrer"}});
+    })().catch(()=>Response.redirect(new URL("?screenError=1",root))));return;
+  }
+  if(e.request.method==="GET" && /^luci-static\/resources\/(?:menu-cortex\.js|cortex\/(?:dns\.js|set\.css)|view\/cortex\/(?:dashboard\.js|set\/internet\.js))$/.test(path)){
+    e.respondWith(fetch(e.request,{cache:"no-store"})); return;
   }
   if(e.request.method!=="POST")return;
   e.respondWith(serial(async()=>{
-    const [f,defaults]=await env;
+    const [f,defaults]=await environment();
     if(path==="reset"){await storage("readwrite",s=>s.delete("uci"));return reply({});}
     const state=await storage("readonly",s=>s.get("uci"))||fresh(defaults);
     if(path.startsWith("ubus")||path.endsWith("/admin/ubus")){

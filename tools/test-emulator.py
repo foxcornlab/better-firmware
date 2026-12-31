@@ -2,10 +2,10 @@
 import argparse
 from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright
-arg=argparse.ArgumentParser();arg.add_argument('url');a=arg.parse_args()
+arg=argparse.ArgumentParser();arg.add_argument('url');arg.add_argument('--browser',choices=['chromium','webkit'],default='chromium');a=arg.parse_args()
 root=a.url.rstrip('/')+'/'
 with sync_playwright() as pw:
- b=pw.chromium.launch()
+ b=getattr(pw,a.browser).launch()
  ctx=b.new_context(viewport={"width":1440,"height":980})
  p=ctx.new_page()
  errors=[]
@@ -25,6 +25,10 @@ with sync_playwright() as pw:
   page.get_by_role("button",name="Apply Changes",exact=True).click()
   page.get_by_text("Changes applied",exact=True).wait_for(timeout=16000)
  boot(p)
+ dashboard=p.url
+ p.locator('#u-rail').get_by_role('link',name='AirView',exact=True).click()
+ p.get_by_role('status').filter(has_text="isn't part of the browser demo").wait_for()
+ assert p.url==dashboard
  for slug in ('clients','topology','ports','settings/overview','settings/networks','settings/management','settings/policy/zones'):
   visit(p,slug)
  print('Dashboard and navigation passed.',flush=True)
@@ -40,6 +44,18 @@ with sync_playwright() as pw:
  assert p.get_by_role('textbox',name='Username',exact=True).input_value()=='browser-test@example.net'
  assert p.get_by_role('textbox',name='MTU',exact=True).input_value()=='1472'
  print('PPPoE edit and reload passed.',flush=True)
+ visit(p,'dashboard');visit(p,'settings/internet')
+ dns=p.locator('.c6-dns-profile')
+ profile=dns.get_by_role('combobox',name='DNS profile')
+ assert profile.input_value()=='public'
+ profile.select_option('adguard')
+ dns.get_by_role('button',name='Apply Changes',exact=True).click()
+ p.get_by_text('Changes applied',exact=True).wait_for(timeout=16000)
+ p.locator('#u-rail').get_by_role('link',name='Dashboard',exact=True).click()
+ p.wait_for_url('**/admin/dashboard',timeout=6000)
+ visit(p,'settings/internet')
+ assert p.locator('.c6-dns-profile').get_by_role('combobox',name='DNS profile').input_value()=='adguard'
+ print('DNS saves and the real navigation works immediately after Apply.',flush=True)
  visit(p,'settings/cybersecure');p.get_by_role('switch',name='Ad Blocking',exact=True).check()
  p.get_by_role('checkbox',name='Hagezi - Pro',exact=True).check();apply(p)
  visit(p,'settings/cybersecure')
@@ -67,4 +83,12 @@ with sync_playwright() as pw:
  p.get_by_text('Cortex',exact=True).first.wait_for()
  print('Dark mobile, visitor isolation, and reset passed.',flush=True)
  assert not errors,errors
+ if a.browser=='chromium':
+  blocked=b.new_context(service_workers='block')
+  no_worker=blocked.new_page()
+  no_worker.goto(urljoin(root,'emulator/'),wait_until='domcontentloaded')
+  no_worker.locator('#startup-help').wait_for(state='visible',timeout=15000)
+  assert no_worker.get_by_role('link',name='View the screenshot gallery').is_visible()
+  blocked.close()
+  print('Blocked service worker shows retry and gallery links.',flush=True)
  b.close()

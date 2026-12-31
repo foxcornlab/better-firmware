@@ -542,3 +542,47 @@ body.u-wizard #maincontent > .alert-message { margin: 12px 12px 0; }
 .u-call { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .u-call .cx-icon { width: 16px; height: 16px; }
 .u-call.u-bad { color: var(--u-red); }
+
+/* Keep the DNS and Mesh actions below their fields instead of covering them. */
+.c6-dns-profile .u-ebar { position: static; gap: 16px; margin: 20px 0 0; padding: 12px 0 0; background: transparent; }
+.c6-dns-profile .u-ebar .btn { min-height: 44px; margin: 0; }
+.c6-mesh-page .u-ebar {
+ position: static; gap: 16px; margin: 24px 0 0; padding: 14px 0 0; background: transparent;
+}
+.c6-mesh-page .u-ebar .btn { min-height: 44px; margin: 0; }
+.c6-mesh-notes { margin-top: 18px; }
+.c6-mesh-notes summary { cursor: pointer; }
+.c6-mesh-notes p { margin-top: 8px; }
+@media (max-width: 768px) {
+ .u-set.c6-mesh-page { padding-top: 62px; }
+}
+
+/* A short, fully stacked router onboarding on smaller screens. */
+.c6-first-run .u-wiz-body [role=status]:empty { display: none; }
+/* Keep setup actions distinct from the fields and from each other. */
+.c6-first-run .u-wiz-body .button-row {
+ display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+ gap: 16px; margin: 28px 0 0;
+}
+.c6-first-run .u-wiz-body .btn {
+ display: inline-flex; align-items: center; justify-content: center;
+ min-height: 46px; padding: 10px 20px; margin: 0; white-space: normal; text-align: center;
+}
+.c6-first-run .u-wiz-body > a.btn { margin-top: 16px; }
+.c6-first-run .u-wiz-body .u-fctl > input,
+.c6-first-run .u-wiz-body .u-fctl > select,
+.c6-first-run .u-wiz-body .u-pw > input { min-height: 44px; }
+.c6-first-run .u-wiz-body .u-pw > input { padding-inline-end: 56px; }
+.c6-first-run .u-wiz-body .u-pw .u-pw-reveal {
+ inset-block-start: 0; inset-inline-end: 2px; width: 44px; height: 44px;
+}
+@media (max-width: 768px) {
+ .c6-first-run .u-wiz-main { min-height: 0; }
+ .c6-first-run .u-wiz-main::after { display: none; }
+ .c6-first-run .u-wiz-head { margin-top: 12px; }
+ .c6-first-run .u-wiz-body .button-row { margin-top: 24px; }
+ .c6-first-run .u-wiz-body .button-row .cbi-button-positive { flex: 1 1 auto; }
+}
+@media (max-width: 360px) {
+ .c6-first-run .u-wiz-body .button-row .btn { flex: 1 1 100%; }
+}
