@@ -1,6 +1,37 @@
 # GitHub OTA design and release gates
 
-Repository: https://github.com/foxcornlab/archer-c6-cortex
+Repository: https://github.com/foxcornlab/better-firmware
+
+## How code changes become an update
+
+Ordinary contributions are source changes, not router updates:
+
+```sh
+git checkout -b fix/describe-the-change
+# Edit port/files or the generator; run the documented checks.
+git add <reviewed-source-and-doc-files>
+git commit -m "Describe the resulting behaviour"
+git push -u origin fix/describe-the-change
+# Open a pull request against this repository's main branch.
+```
+
+The PR describes the problem, final behaviour, tests, screenshots and limitations.
+A maintainer reviews it and merges after checks pass. Relevant main changes trigger
+the development firmware build; a manual workflow dispatch is also available.
+GitHub Actions attaches images/checksums/logs to that run. It does not install
+them, and a commit on main is not automatically a stable release.
+
+When the release gates below are complete, a maintainer will select a tested
+commit, bump the project version/source pins as needed, create a version tag,
+build and sign its exact release assets, prepare a draft with release notes and
+hardware results, then approve publication. The router's Check GitHub releases
+action discovers published stable releases. Download/staging and installation
+will remain separate user actions; current code implements discovery only.
+Do not commit firmware binaries, private signing keys or simulator state to git.
+
+No signed production release or release key is configured yet. The instructions
+below describe the implementation and review gates still required, not a claim
+that pushing a tag today creates a usable OTA update.
 
 ## Implemented in 0.2.0-dev
 

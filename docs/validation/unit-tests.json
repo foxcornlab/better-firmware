@@ -1,0 +1,20 @@
+[
+  {
+    "suite": "wan",
+    "exit": 0,
+    "last_lines": [
+      "skip wan_passthrough: firmware cross-check (set G2425G_FW and UCODE)",
+      "skip passthrough: package cross-check (G2425G_FW has no g2425g-passthrough)",
+      "81 passed, 0 failed"
+    ]
+  },
+  {
+    "suite": "vlan",
+    "exit": 0,
+    "last_lines": [
+      "ok   firewall-remove",
+      "ok   shared facts and helpers",
+      "all cases passed"
+    ]
+  }
+]

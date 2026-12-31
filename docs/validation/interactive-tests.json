@@ -1,0 +1,21 @@
+{
+  "scope": "Last interactive browser run before repository handoff",
+  "passed": [
+    "WiFi name/password Apply and reload",
+    "PPPoE username/password/MTU Apply and reload",
+    "Adblock enable + list selection Apply/status/reload",
+    "Simulated 802.11s configuration Apply",
+    "Simulated update staging and cancel",
+    "Responsive pages at 320,375,390,768 pixels"
+  ],
+  "failed": [
+    {
+      "viewport": 1024,
+      "page": "dashboard",
+      "reason": "Page horizontal overflow: measured document width about 1078px. Active-channel widget requires further work."
+    }
+  ],
+  "full_suite_passed": false,
+  "physical_router_access": false,
+  "next_phase": "Remaining layout fixes and landing page deferred at user request."
+}

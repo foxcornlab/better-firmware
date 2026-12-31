@@ -18,11 +18,11 @@ return view.extend({
   if(release.simulated)buttons.push(E('button',{'class':'btn','click':()=>{
    state.replaceChildren(E('p',{},[_('Demo update staged: correct C6 profile, compatible layout and example checksum accepted. No firmware was downloaded or installed.')]),E('button',{'class':'btn','click':()=>show(release)},[_('Cancel staged demo')]));
   }},[_('Try simulated update staging')]));
-  return E('div',{'class':'u-set'},[set.box(_('GitHub Updates'),'download',[
-   E('p',{},[_('Cortex C6 development build. Updates come from this project’s reviewed GitHub releases.')]),
+  return E('div',{'class':'u-set'},[set.box(_('Better Firmware Updates'),'download',[
+   E('p',{},[_('Better Firmware development build. Updates come from this project’s reviewed GitHub releases.')]),
    state,E('div',{'class':'u-slinks'},buttons),
    set.info(_('OTA installation is not enabled in this development build. Release signing, on-device verification and a hardware recovery test must be completed before enabling installation. Checking releases never flashes firmware.')),
-   E('a',{'href':'https://github.com/foxcornlab/archer-c6-cortex','target':'_blank','rel':'noreferrer'},[_('Source code and releases on GitHub')]),
+   E('a',{'href':'https://github.com/foxcornlab/better-firmware','target':'_blank','rel':'noreferrer'},[_('Source code and releases on GitHub')]),
    E('p',{},[E('a',{'href':L.url('admin/system/flash')},[_('Backup / Flash Firmware (LuCI)')])])
   ])]);
  },handleSave:null,handleSaveApply:null,handleReset:null

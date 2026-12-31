@@ -114,7 +114,7 @@ class Server(BaseHTTPRequestHandler):
         self.send_error(403,'Simulator is read only');return
     status,headers,data=self.upstream(body)
     if 'text/html' in headers.get('Content-Type','') and b'<body' in data:
-      banner=b'<style>body{padding-bottom:60px!important}.u-ebar{bottom:64px!important}.c6-sim-bar{position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0b3438;color:#e1ffff;padding:8px 12px;font:12px sans-serif;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.c6-sim-bar button{background:#e1ffff;color:#0b3438;border:0;border-radius:4px;padding:5px 9px;cursor:pointer}.c6-sim-bar form{margin:0}</style><aside class="c6-sim-bar"><span>C6 SIMULATOR / Changes are saved locally. Use test credentials only. No router connected.</span><form method="post" action="/simulator/reset"><button type="submit">Reset simulator</button></form></aside>'
+      banner=b'<style>body{padding-bottom:calc(var(--c6-sim-height,64px) + 12px)!important}.u-ebar,.u-toast{bottom:calc(var(--c6-sim-height,64px) + 8px)!important}.c6-sim-bar{position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0b3438;color:#e1ffff;padding:8px 12px;font:12px sans-serif;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.c6-sim-bar button{background:#e1ffff;color:#0b3438;border:0;border-radius:4px;padding:5px 9px;cursor:pointer}.c6-sim-bar form{margin:0}</style><aside class="c6-sim-bar"><span>BETTER FIRMWARE SIMULATOR / Changes are saved locally. Use test credentials only. No router connected.</span><form method="post" action="/simulator/reset"><button type="submit">Reset simulator</button></form></aside><script>new ResizeObserver(es=>document.documentElement.style.setProperty("--c6-sim-height",es[0].target.getBoundingClientRect().height+"px")).observe(document.querySelector(".c6-sim-bar"));</script>'
       data=data.replace(b'</body>',banner+b'</body>')
     self.send_response(status)
     for k,v in headers.items():
@@ -124,5 +124,5 @@ class Server(BaseHTTPRequestHandler):
  do_POST=handle_all
 
 if __name__=='__main__':
- print('Cortex preview: http://127.0.0.1:8089/cgi-bin/luci/admin/dashboard',flush=True)
+ print('Better Firmware preview: http://127.0.0.1:8089/cgi-bin/luci/admin/dashboard',flush=True)
  ThreadingHTTPServer(('127.0.0.1',8089),Server).serve_forever()

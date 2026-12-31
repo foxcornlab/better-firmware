@@ -1,0 +1,6 @@
+{
+  "ucode_compiled": 27,
+  "javascript_syntax_checked": 59,
+  "uci_staged_roundtrip": "passed; add/read/revert in disposable container, no commit or apply",
+  "physical_router_access": false
+}

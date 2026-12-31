@@ -1,4 +1,4 @@
-name: C6 development firmware
+name: Better Firmware C6 build
 on:
   workflow_dispatch:
   push:
@@ -22,7 +22,7 @@ jobs:
       - name: Upload development results for review
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: c6-cortex-development-${{ github.sha }}
+          name: better-firmware-development-${{ github.sha }}
           path: |
             artifacts/*.bin
             artifacts/*.manifest

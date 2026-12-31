@@ -96,6 +96,7 @@ auth = 'usr/share/ucode/luci/template/themes/cortex/sysauth.ut'
 edit(auth, '(cx.scripts ?? [])', '(length(auth_assets) ? (cx.scripts ?? []) : [])')
 edit(auth, '{% if (cx.scripts): %}', '{% if (cx.scripts && length(auth_assets)): %}')
 edit(V+'dashboard.js',"const fwState = u == null ? WAIT :", "const fwState = u == null ? _('Development build') :")
+edit(V+'dashboard.js', '`Cortex ${u?.installed?.release', '`Better Firmware ${u?.installed?.release')
 
 # Remove the calls widget from its registry and saved-layout selection.
 edit(C+'dashw.js', ", 'calls' ]", " ]")
@@ -235,6 +236,10 @@ method(V+'set/cybersecure.js','content', '''content() {
 		}})];
 	},''')
 
+# Better Firmware is the project name; original module paths and credits remain.
+for rel in [V+'dashboard.js', V+'set/overview.js']:
+    p=OUT/rel
+    if p.exists():p.write_text(p.read_text().replace("_('Cortex')","_('Better Firmware')"))
 # Mark changed upstream source files while retaining their original notices.
 changed=[]
 for rel, before in originals.items():

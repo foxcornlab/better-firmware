@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 """Browser edits, reload persistence and contained scrolling in the simulator."""
 from pathlib import Path
-import json,urllib.request,http.client
+import json,urllib.request,http.client,atexit,sys
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1];BASE='http://127.0.0.1:8089';results=[];errors=[]
+failures=[]
+def finish():
+ report={'results':results,'page_errors':errors,'failures':failures,'full_suite_passed':not failures and not errors,'physical_router_access':False}
+ (ROOT/'reports/interactive-tests.json').write_text(json.dumps(report,indent=2)+'\n')
+original_hook=sys.excepthook
+def on_error(kind,value,tb):
+ failures.append(str(value));original_hook(kind,value,tb)
+sys.excepthook=on_error
+atexit.register(finish)
 def rpc(method,args):
  q={'jsonrpc':'2.0','id':1,'method':'call','params':['0'*32,'uci',method,args]}
  return json.loads(urllib.request.urlopen(urllib.request.Request(BASE+'/ubus/',data=json.dumps(q).encode())).read())['result'][1]

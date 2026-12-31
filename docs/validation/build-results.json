@@ -1,0 +1,32 @@
+{
+  "build_exit": 0,
+  "base_version": "25.12.7",
+  "target": "ramips/mt7621",
+  "profile": "tplink_archer-c6-v3",
+  "kernel": "6.12.122",
+  "profile_image_limit_bytes": 16121856,
+  "images": [
+    {
+      "type": "factory",
+      "file": "openwrt-25.12.7-better-firmware-dev-ramips-mt7621-tplink_archer-c6-v3-squashfs-factory.bin",
+      "bytes": 10101283,
+      "mib": 9.633,
+      "sha256": "59fe0c38f2ad8a344c62d87f13a42d44a29b8e1dbf2b563ea65d1ee95cec6ba4",
+      "below_profile_limit_bytes": 6020573
+    },
+    {
+      "type": "sysupgrade",
+      "file": "openwrt-25.12.7-better-firmware-dev-ramips-mt7621-tplink_archer-c6-v3-squashfs-sysupgrade.bin",
+      "bytes": 10093110,
+      "mib": 9.626,
+      "sha256": "975be0e72ffe231ac224ac8c7f4509f71d59f7bcaf7cb5fd59c252582d677b82",
+      "below_profile_limit_bytes": 6028746
+    }
+  ],
+  "squashfs_offset": 3342434,
+  "extracted_overlay_files_verified": 193,
+  "overlay_mismatches": [],
+  "official_packages": 185,
+  "hardware_tested": false,
+  "live_router_changed": false
+}

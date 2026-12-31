@@ -1,4 +1,4 @@
-# Cortex for TP-Link Archer C6 V3
+# Better Firmware for TP-Link Archer C6 V3
 
 An unofficial development port of [dtechterminal's Cortex UI](https://github.com/dtechterminal/luci-cortex)
 to the official OpenWrt Archer C6 V3 hardware profile. **No physical C6 validation
@@ -7,6 +7,15 @@ has been performed. Nothing in the simulator flashes or configures a router.**
 Base: OpenWrt **25.12.7**, `ramips/mt7621`, `tplink_archer-c6-v3`, kernel 6.12.122.
 The initial intended device is Archer C6 US v3.20. Stock firmware acceptance and
 recovery on that exact revision remain untested. This is not a TP-Link release.
+
+- [Screenshots and reported layout problems](docs/screenshots.md)
+- [Available, experimental and missing features](docs/features.md)
+- [Beginner installation guide](docs/installation.md)
+- [AI-agent instructions](AGENTS.md)
+- [Known issues and next phase](docs/known-issues.md)
+- [GitHub update and release plan](docs/updates.md)
+
+![Better Firmware dashboard](docs/screenshots/dashboard-desktop.png)
 
 ## Try the interactive simulator
 
@@ -26,8 +35,8 @@ Colima setup uses Apple Virtualization/Rosetta. Other Docker installations need
 Linux amd64 image emulation where applicable.
 
 ```sh
-git clone https://github.com/foxcornlab/archer-c6-cortex.git
-cd archer-c6-cortex
+git clone https://github.com/foxcornlab/better-firmware.git
+cd better-firmware
 # Mac with Colima:
 bash scripts/start-preview.sh
 # Linux / an existing ordinary Docker context:
@@ -123,6 +132,8 @@ and dashboard/settings layout from 320 to 1440 pixels. It resets demo state.
 container-only test UCI interface. `verify-image.py` extracts and checks the
 actual firmware; it expects the named local builder container used in development.
 Backend/image checks currently use the original Mac's named Docker context.
+See [recorded development validation](docs/validation) and the known-issues file
+for actual results, including the responsive failure.
 
 Before a physical installation, obtain a USB-C Ethernet adapter, test wired
 access and a backup internet connection, preserve stock settings/credentials,

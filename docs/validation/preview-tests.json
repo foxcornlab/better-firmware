@@ -1,0 +1,91 @@
+{
+  "results": [
+    {
+      "page": "dashboard",
+      "loaded": true,
+      "title": "Archer-C6 | Dashboard",
+      "phone_menu": 0
+    },
+    {
+      "page": "clients",
+      "loaded": true,
+      "title": "Archer-C6 | Client Devices",
+      "phone_menu": 0
+    },
+    {
+      "page": "topology",
+      "loaded": true,
+      "title": "Archer-C6 | Topology",
+      "phone_menu": 0
+    },
+    {
+      "page": "ports",
+      "loaded": true,
+      "title": "Archer-C6 | Ports",
+      "phone_menu": 0
+    },
+    {
+      "page": "settings/overview",
+      "loaded": true,
+      "title": "Archer-C6 | Overview",
+      "phone_menu": 0
+    },
+    {
+      "page": "settings/internet",
+      "loaded": true,
+      "title": "Archer-C6 | Internet",
+      "phone_menu": 0
+    },
+    {
+      "test": "PPPoE editor",
+      "loaded": true
+    },
+    {
+      "page": "settings/wifi",
+      "loaded": true,
+      "title": "Archer-C6 | WiFi",
+      "phone_menu": 0
+    },
+    {
+      "page": "settings/networks",
+      "loaded": true,
+      "title": "Archer-C6 | Networks",
+      "phone_menu": 0
+    },
+    {
+      "page": "settings/cybersecure",
+      "loaded": true,
+      "title": "Archer-C6 | CyberSecure",
+      "phone_menu": 0
+    },
+    {
+      "test": "ad blocking included",
+      "loaded": true
+    },
+    {
+      "page": "settings/updates",
+      "loaded": true,
+      "title": "Archer-C6 | Updates",
+      "phone_menu": 0
+    },
+    {
+      "page": "settings/management",
+      "loaded": true,
+      "title": "Archer-C6 | Management",
+      "phone_menu": 0
+    },
+    {
+      "page": "settings/policy/zones",
+      "loaded": true,
+      "title": "Archer-C6 | Zones",
+      "phone_menu": 0
+    },
+    {
+      "test": "mobile overflow",
+      "loaded": true
+    }
+  ],
+  "page_errors": [],
+  "blocked_external_hosts": [],
+  "scope": "Actual Cortex/LuCI views in a disposable OpenWrt x86 userspace container; synthetic telemetry, no physical-router access."
+}
