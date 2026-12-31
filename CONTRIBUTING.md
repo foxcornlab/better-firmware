@@ -1,7 +1,8 @@
 # Contributing
 
 This is an unofficial Archer C6 V3 development port. Hardware validation is open.
-Start with the simulator; a successful build does not prove that flashing is safe.
+Use the isolated local test fixture for UI work. A successful build does not prove
+that flashing is safe.
 
 1. Fork and clone this repository. Run `bash scripts/fetch-source.sh` to fetch the
    exact Cortex source commit. It is a pinned dependency, not a moving branch.
@@ -22,7 +23,12 @@ python3 scripts/test-preview.py
 python3 scripts/test-interactive.py
 ```
 
-The last three commands need the local OpenWrt preview container. Browser tests
+The last three commands need the local OpenWrt test container. From a clean checkout
+with Docker, Python 3, git and bash, start it with `bash scripts/start-preview.sh`
+on macOS with the project’s Colima setup, or
+`C6_DOCKER_CONTEXT=default bash scripts/start-preview.sh` with a standard Linux
+Docker context. The fixture uses the loopback interface only; never expose it
+on a public interface. Use test data only. Browser tests
 use Python Playwright/Chromium and allow only localhost. The interactive suite
 resets simulator settings before and after testing; do not run it during another
 person's editing session.
