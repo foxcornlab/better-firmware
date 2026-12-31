@@ -1,0 +1,33 @@
+name: C6 development firmware
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['port/**', 'scripts/prepare_overlay.py', 'scripts/build-image.sh', 'Dockerfile.builder', '.github/workflows/build.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: bash scripts/fetch-source.sh
+      - run: python3 scripts/fetch-imagebuilder.py
+      - run: python3 scripts/prepare_overlay.py
+      - run: chmod -R a+rwX reports artifacts
+      - run: docker build --platform linux/amd64 -f Dockerfile.builder -t c6-builder .
+      - name: Assemble official C6 profile with Cortex overlay
+        run: docker run --rm --platform linux/amd64 -v "$PWD:/project" c6-builder bash /project/scripts/build-image.sh
+      - name: Upload development results for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c6-cortex-development-${{ github.sha }}
+          path: |
+            artifacts/*.bin
+            artifacts/*.manifest
+            artifacts/*.json
+            artifacts/sha256sums
+            reports/imagebuilder.log
+            reports/overlay-manifest.json
+          retention-days: 14

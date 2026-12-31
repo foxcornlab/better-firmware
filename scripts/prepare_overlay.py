@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Reproducible C6-only overlay. Never reads or connects to a router."""
+from pathlib import Path
+import json, shutil, re, subprocess, hashlib
+
+ROOT = Path(__file__).resolve().parents[1]
+UP = ROOT / 'upstream/luci-cortex'
+OUT = ROOT / 'overlay'
+PKG = UP / 'packages'
+PINNED_CORTEX='87d3c976cd79a0d068c232b141f03d5b40533a49'
+if (UP/'.git').exists():
+    assert subprocess.check_output(['git','-C',str(UP),'rev-parse','HEAD'],text=True).strip()==PINNED_CORTEX
+originals = {}
+
+def write(rel, text, executable=False):
+    p = OUT / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+    if executable: p.chmod(0o755)
+
+def edit(rel, old, new, count=None):
+    p = OUT / rel
+    s = p.read_text()
+    assert old in s, (rel, old[:80])
+    p.write_text(s.replace(old, new, count if count is not None else -1))
+
+def method(rel, name, body):
+    p = OUT / rel
+    s, n = re.subn(r'\n\t'+name+r'\([^\n]*\) \{.*?\n\t\},', '\n\t'+body, p.read_text(), count=1, flags=re.S)
+    assert n == 1, (rel, name)
+    p.write_text(s)
+
+if OUT.exists(): shutil.rmtree(OUT)
+OUT.mkdir()
+for name in ['luci-app-cortex', 'luci-theme-cortex']:
+    for src, dst in [('htdocs', 'www'), ('root', ''), ('ucode', 'usr/share/ucode/luci')]:
+        if (PKG/name/src).exists(): shutil.copytree(PKG/name/src, OUT/dst, dirs_exist_ok=True)
+for p in OUT.rglob('*'):
+    if p.is_file(): originals[str(p.relative_to(OUT))] = p.read_bytes()
+
+R = 'www/luci-static/resources/'
+V = R+'view/cortex/'
+C = R+'cortex/'
+menu_file = OUT/'usr/share/luci/menu.d/luci-app-cortex.json'
+menu = json.loads(menu_file.read_text())
+remove = ['admin/webphone', 'admin/settings/hardware', 'admin/settings/phone', 'admin/setup', 'admin/settings/storage', 'admin/services/tailscale', 'admin/network/amneziawg']
+menu = {k:v for k,v in menu.items() if not any(k == x or k.startswith(x+'/') for x in remove)}
+menu_file.write_text(json.dumps(menu, indent=2)+'\n')
+for rel in [V+'webphone.js', V+'set/phone.js', V+'setup.js', V+'set/storage.js', 'usr/share/rpcd/ucode/cortex-setup.uc']:
+    (OUT/rel).unlink(missing_ok=True)
+
+# Responsive fixes use each card's available width, including half-width cards.
+p=OUT/(C+'dashw.js')
+s=p.read_text().replace("E('table', { 'class': 'u-dring-t' }, [",'ringTable([')
+s=s.replace("const N =", "const N =",1)
+s+="\nfunction ringTable(rows) { return E('div', { 'class':'u-dring-scroll', 'tabindex':'0', 'role':'region', 'aria-label':_('Scrollable chart data') }, [ E('table', { 'class':'u-dring-t' }, rows) ]); }\n"
+p.write_text(s)
+p=OUT/(C+'dash.css');p.write_text(p.read_text()+'''\n/* C6: wrap at card width, then scroll the table instead of clipping columns. */
+.u-dring { flex-wrap: wrap; justify-content: center; }
+.u-dring-scroll { flex: 1 1 300px; min-width: 0; max-width: 100%; overflow-x: auto; padding-bottom: 6px; }
+.u-dring-t { width: 100%; }
+''')
+p=OUT/(C+'app.css');p.write_text(p.read_text()+'''\n/* C6: each band scrolls independently; narrow grids never clip their channels. */
+.u-cp, .u-cp-band { min-width: 0; max-width: 100%; }
+.u-cp { overflow: visible; }
+.u-cp-band { overflow-x: auto; padding-bottom: 8px; }
+.u-cp-grid { min-width: 420px; }
+@media (max-width: 768px) {
+ .u-cp { overflow: visible; }
+ .u-cp-tog { min-width: 28px; min-height: 28px; }
+ .u-cp-grid { min-width: 560px; }
+}
+''')
+# Experimental 802.11s controls, with no mesh interface enabled by default.
+write(V+'set/mesh.js',(ROOT/'port/files/mesh.js').read_text())
+write('usr/share/rpcd/ucode/c6-mesh.uc',(ROOT/'port/files/mesh.uc').read_text())
+write('usr/share/rpcd/acl.d/c6-cortex.json',json.dumps({'c6-cortex':{'description':'C6 mesh capabilities and release status','read':{'ubus':{'c6.mesh':['status'],'c6.updates':['check']}}}},indent=2)+'\n')
+menu['admin/settings/mesh']={'title':'Mesh','order':35,'action':{'type':'view','path':'cortex/set/mesh'},'depends':{'acl':['luci-app-cortex','c6-cortex']}}
+menu_file.write_text(json.dumps(menu,indent=2)+'\n')
+
+# Compatibility interfaces contain no RPC or slot-changing implementation.
+write(C+'slot.js', "'use strict';\n'require baseclass';\nreturn baseclass.extend({status:()=>Promise.resolve(null),isTrial:()=>false,banner:()=>[],card:()=>[],keepalive:()=>Promise.resolve()});\n")
+write(C+'voice.js', "'use strict';\n'require baseclass';\nreturn baseclass.extend({status:()=>Promise.resolve(null),calls:()=>Promise.resolve(null),bar:()=>[]});\n")
+write(C+'update.js', "'use strict';\n'require baseclass';\nreturn baseclass.extend({status:()=>Promise.resolve(null),rawStatus:()=>Promise.resolve(null),popup:()=>Promise.resolve(),useStyles:()=>Promise.resolve()});\n")
+write(C+'hw.js', "'use strict';\n'require baseclass';\nreturn baseclass.extend({NOTES:'',gpon:()=>Promise.resolve(null),gponStatus:()=>Promise.resolve(null),fxs:()=>Promise.resolve(null),offload:()=>Promise.resolve(null),gponText:()=>null});\n")
+edit(C+'multiwan.js','status: () => Promise.resolve(callStatus()).catch(() => null),','status: () => Promise.resolve(callStatus()).then((s) => Array.isArray(s?.wans) ? s : null).catch(() => null),')
+edit(C+'speedtest.js','if (!st) return false;','if (!st?.state) return false;')
+edit(C+'speedtest.js','schedule: () => callGetSchedule().catch(() => null),',"schedule: () => callGetSchedule().then((s) => typeof s?.enabled == 'boolean' ? s : null).catch(() => null),")
+# Stable LuCI may publish rejected loadPackage promises for absent add-ons.
+# Probe with the non-rejecting reader, then load only configurations present.
+edit(C+'data.js', 'uci.loadPackage(n).then(() => n, () => null)', 'callUci(n).then((v) => v && Object.keys(v).length ? n : null, () => null)')
+edit(C+'set.js', "const c = E('input', { 'type': 'checkbox', 'checked': val ? '' : null", "const c = E('input', { 'type': 'checkbox', 'aria-label': typeof label == 'string' ? label : null, 'checked': val ? '' : null")
+# The plain password form needs no authenticated LuCI startup. Starting LuCI
+# before sign-in on stable 25.12 invokes an unauthorized UCI read.
+auth = 'usr/share/ucode/luci/template/themes/cortex/sysauth.ut'
+edit(auth, '(cx.scripts ?? [])', '(length(auth_assets) ? (cx.scripts ?? []) : [])')
+edit(auth, '{% if (cx.scripts): %}', '{% if (cx.scripts && length(auth_assets)): %}')
+edit(V+'dashboard.js',"const fwState = u == null ? WAIT :", "const fwState = u == null ? _('Development build') :")
+
+# Remove the calls widget from its registry and saved-layout selection.
+edit(C+'dashw.js', ", 'calls' ]", " ]")
+edit(C+'dashw.js', "calls: _('Phone Calls')", "")
+method(V+'dashboard.js', 'loadCalls', 'loadCalls() { return Promise.resolve(); },')
+
+internet = V+'set/internet.js'
+edit(internet, '\n\t\t\tthis.fibre(),', '')
+edit(internet, '\n\t\t\tthis.ponIdentity(),', '')
+edit(internet,"set.loadOpt([ set.GPON_ID_CONF, 'sqm', 'g2425g-fibre' ]).then((h) => h.indexOf(set.GPON_ID_CONF) >= 0 || null)","set.loadOpt([ 'sqm' ]).then(() => null)")
+for name in ['fibre', 'ponIdentity']:
+    method(internet, name, name+'() { return null; },')
+edit(internet, "'A cable to a modem or ONT, or the fibre port'", "'A cable to a modem or ONT'")
+edit(internet, "ports, br: br.length > 0, pon: true,", "ports, br: false, pon: false,")
+method(internet, 'offload', '''offload() {
+		const d = uci.sections('firewall', 'defaults')[0];
+		const f = new set.Form();
+		f.check('software', _('Software Flow Offloading'), d?.flow_offloading == '1', _('Accelerate established connections'));
+		f.check('hardware', _('Hardware Flow Offloading'), d?.flow_offloading_hw == '1', _('Use the MT7621 packet engine'), { show: (v) => v.software });
+		return [ set.info(_('Offloading can affect traffic accounting and smart queue management. Leave it off when using SQM.')),
+			set.editor({ flat: true, form: f, save: (v) => {
+				const sid = d?.['.name'] || uci.add('firewall', 'defaults');
+				set.put('firewall', sid, 'flow_offloading', v.software ? '1' : '0');
+				set.put('firewall', sid, 'flow_offloading_hw', v.software && v.hardware ? '1' : '0');
+			} }) ];
+	},''')
+edit(internet, "[ [ _('Acceleration notes on GitHub'), `${hw.NOTES}hw-accel.md` ] ]", 'null')
+
+mgmt = V+'set/management.js'
+edit(mgmt, "\n\t\t\tthis.section('cwmp', _('TR-069'), this.cwmp()),", '')
+method(mgmt, 'cwmp', 'cwmp() { return []; },')
+edit(mgmt, "\n\t\t\tthis.row(_('Setup'), this.link('list-checks', _('Run setup again'), { href: L.url('admin/setup') })),", '')
+
+# Local, standard LuCI upgrade path: no DTTOS updater, download or slot RPCs.
+write(V+'set/updates.js',(ROOT/'port/files/updates.js').read_text())
+write('usr/share/rpcd/ucode/c6-updates.uc',(ROOT/'port/files/updates.uc').read_text())
+write('usr/share/rpcd/ucode/cortex-hw.uc', """'use strict';
+// No factory partition, GPON identity, voice driver or bootloader access.
+return {'cortex.hw':{offload:{call:function(){return {software:true,hardware_driver:null,hardware:null,flows:{total:0,software:0,hardware:0}};}}}};
+""")
+
+# Limit authorization to the C6 features. Standard LuCI applies remain unchanged.
+for p in (OUT/'usr/share/rpcd/acl.d').glob('luci-app-cortex*.json'):
+    obj = json.loads(p.read_text())
+    obj.pop('luci-app-cortex-setup', None)
+    for acl in obj.values():
+        for mode in ['read','write']:
+            part = acl.get(mode,{})
+            for k in list(part.get('ubus',{})):
+                if k.startswith(('g2425g.', 'cortex.voice', 'cortex.gpon', 'cortex.setup', 'cortex.update')):
+                    del part['ubus'][k]
+            if 'cortex.hw' in part.get('ubus',{}): part['ubus']['cortex.hw'] = ['offload']
+            for k in list(part.get('file',{})):
+                if 'g2425g' in k: del part['file'][k]
+            if 'uci' in part: part['uci'] = [x for x in part['uci'] if not x.startswith('g2425g')]
+    p.write_text(json.dumps(obj,indent=2)+'\n')
+
+# Preserve networking, DNS and radio defaults from the official C6 profile.
+for p in (OUT/'etc/uci-defaults').glob('*luci-cortex*'):
+    if p.name not in ['30_luci-theme-cortex', '80_luci-cortex-uhttpd', '81_luci-cortex-statistics']: p.unlink()
+edit('etc/uci-defaults/81_luci-cortex-statistics','pppoe-|pon[0-9]|wg|usbwan|','pppoe-|wg|')
+write('etc/uci-defaults/90-c6-cortex', """#!/bin/sh
+touch /etc/config/cortex
+uci -q batch <<'EOF'
+set cortex.setup=setup
+set cortex.setup.done='1'
+set cortex.clientid=clientid
+set cortex.clientid.device_icons='0'
+set cortex.ui=ui
+set cortex.ui.device_icons='0'
+set luci.main.mediaurlbase='/luci-static/cortex'
+set system.@system[0].hostname='Archer-C6'
+commit cortex
+commit luci
+commit system
+EOF
+# Ad blocking is included, but enabling lists is an explicit user choice.
+if uci -q get adblock-fast.config >/dev/null; then
+ uci -q set adblock-fast.config.enabled='0'
+ uci -q commit adblock-fast
+fi
+/etc/init.d/cortex-live enable
+/etc/init.d/cortex-clientid enable
+/etc/init.d/cortex-latency enable
+exit 0
+""", True)
+
+# Original Cortex wordmark slot, changed to identify the actual TP-Link hardware.
+write('www/luci-static/cortex/brand-logo.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="132" height="32" viewBox="0 0 132 32"><text x="0" y="25" font-family="Arial,sans-serif" font-size="30" font-weight="600" letter-spacing="-1.5">tp-link</text></svg>\n')
+write('www/luci-static/cortex/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><symbol id="glyph" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#00a8a9"/><path d="M9 9v11q0 4 4 4h2v-4h-2V9m3 4h4q5 0 5 5t-5 5h-1v-4h1q1 0 1-1t-1-1h-1v10h-4V13" fill="white"/></symbol></svg>\n')
+for name in ['header.ut']:
+    edit('usr/share/ucode/luci/template/themes/cortex/'+name, ": 'Nokia'", ": 'TP-Link'")
+(OUT/'www/luci-static/cortex/router.webp').unlink(missing_ok=True)
+
+# Dependencies with no compiled code, installed exactly as their Makefiles specify.
+client = PKG/'cortex-clientid'
+tables = ROOT/'artifacts/oui-tables'
+tables.mkdir(parents=True, exist_ok=True)
+subprocess.run(['python3', str(client/'tools/update-oui.py'), '--tables', str(client/'data/oui.tsv'), '-o', str(tables)], check=True)
+for src,dst in [('cortex-clientid.uc','usr/sbin/cortex-clientid'),('cortex-clientid.init','etc/init.d/cortex-clientid'),('rpcd-cortex-clientid.uc','usr/share/rpcd/ucode/cortex-clientid.uc'),('acl-cortex-clientid.json','usr/share/rpcd/acl.d/cortex-clientid.json'),('cortex-clientid.keep','lib/upgrade/keep.d/cortex-clientid')]:
+    write(dst,(client/'files'/src).read_text(),dst.startswith(('usr/sbin','etc/init.d')))
+for p in (client/'files/lib/cortex/clientid').glob('*.uc'):
+    write('usr/share/ucode/cortex/clientid/'+p.name,p.read_text())
+for p in tables.glob('oui*.tsv'):
+    write('usr/share/cortex-clientid/'+p.name,p.read_text())
+# Stable 25.12 ucode does not accept object-destructuring declarations.
+for rel in ['usr/share/rpcd/ucode/cortex-isp.uc']:
+    p=OUT/rel
+    s,n=re.subn(r'const \{ c, pending \} = (lookup\(.*?\));', r'const found = \1;\n\t\t\tconst c = found.c, pending = found.pending;',p.read_text(),flags=re.S)
+    assert n==2
+    p.write_text(s)
+edit('usr/share/rpcd/ucode/cortex-clientid.uc','const { mac: addr, dev_id, glyph } = req.args ?? {};','const args = req.args ?? {};\n\t\t\tconst addr = args.mac, dev_id = args.dev_id, glyph = args.glyph;')
+lat = PKG/'cortex-latency/files'
+for src,dst in [('cortex-latency.uc','usr/sbin/cortex-latency'),('cortex-latency.init','etc/init.d/cortex-latency'),('cortex-latency.config','etc/config/cortex-latency'),('lib/cortex/latency.uc','usr/share/ucode/cortex/latency.uc'),('rpcd-cortex-latency.uc','usr/share/rpcd/ucode/cortex-latency.uc'),('acl-cortex-latency.json','usr/share/rpcd/acl.d/cortex-latency.json'),('cortex-latency.keep','lib/upgrade/keep.d/cortex-latency')]:
+    write(dst,(lat/src).read_text(),dst.startswith(('usr/sbin','etc/init.d')))
+write('usr/share/ucode/cortex/common.uc',(PKG/'cortex-common/files/lib/cortex/common.uc').read_text())
+write('etc/c6-cortex-release',json.dumps({'version':'0.2.0-dev','openwrt':'25.12.7','board':'tplink,archer-c6-v3','cortex_commit':PINNED_CORTEX,'hardware_tested':False},indent=2)+'\n')
+method(V+'set/cybersecure.js','draw', '''draw() {
+		const installed = !!uci.get('adblock-fast', 'config');
+		dom.content(this.root, [
+			set.box(_('Ad Blocking'), 'ban', [ E('p', { 'class':'u-muted' }, [ _('DNS filtering for the devices on your network.') ]), ...this.content() ],
+				installed ? [[ _('Manage blocklists'), L.url('admin/services/adblock-fast') ]] : null),
+			set.box(_('Traffic Logging'), 'scroll-text', [ E('p', { 'class':'u-muted' }, [ _('Traffic per device and the router event log.') ]) ],
+				[[ _('Insights'), L.url('admin/insights') ],[ _('Logs'), L.url('admin/status/logs/events') ]])
+		]);
+	},''')
+method(V+'set/cybersecure.js','content', '''content() {
+		const f = new set.Form();
+		const lists = uci.sections('adblock-fast','file_url');
+		f.check('enabled',_('Ad Blocking'),uci.get('adblock-fast','config','enabled')=='1',_('Block listed domains through the router DNS server'),{toggle:true});
+		f.text(_('Status'),this.st.running ? _('Active') : _('Stopped'));
+		f.text('',set.info(_('Start with one small blocklist. Large lists consume memory. Encrypted DNS clients can bypass DNS filtering.')));
+		for (const s of lists) f.check(s['.name'],s.name || s.url,s.enabled=='1',_('Enable blocklist'));
+		return [set.editor({flat:true,form:f,save:v=>{
+			set.put('adblock-fast','config','enabled',v.enabled?'1':'0');
+			for(const s of lists)set.put('adblock-fast',s['.name'],'enabled',v[s['.name']]?'1':'0');
+		}})];
+	},''')
+
+# Mark changed upstream source files while retaining their original notices.
+changed=[]
+for rel, before in originals.items():
+    p=OUT/rel
+    if not p.is_file() or p.read_bytes()==before: continue
+    changed.append(rel)
+    note='Modified 2026-12-31 for the unofficial Archer C6 Cortex development port; see /usr/share/c6-cortex/NOTICE.'
+    s=p.read_text()
+    if p.suffix in ['.js','.uc']:
+        s='/* '+note+' */\n'+s
+    elif p.suffix=='.ut':
+        s='{# '+note+' #}\n'+s
+    elif s.startswith('#!'):
+        first,rest=s.split('\n',1);s=first+'\n# '+note+'\n'+rest
+    else: continue
+    p.write_text(s)
+write('usr/share/c6-cortex/NOTICE', 'Unofficial Archer C6 Cortex development port, 2026-12-31.\nAdapted from dtechterminal/luci-cortex commit 87d3c976cd79a0d068c232b141f03d5b40533a49.\nOriginal copyright notices and component licenses apply. No warranty.\nTP-Link branding identifies intended hardware; this is not a TP-Link release or endorsement.\nSee the supplied source archive, LICENSES and modification script for source and attribution.\nChanged upstream paths:\n'+ '\n'.join(changed)+'\n')
+for name in ['luci-app-cortex','luci-theme-cortex']:
+    license_file=PKG/name/'LICENSE'
+    write('usr/share/c6-cortex/LICENSE-'+name, (license_file if license_file.exists() else UP/'LICENSE').read_text())
+# Installer-less overlay: no private key, ISP credential, device MAC or root password.
+for p in OUT.rglob('*'):
+    if p.is_file() and any(str(p.relative_to(OUT)).startswith(x) for x in ['etc/init.d/', 'etc/hotplug.d/', 'etc/uci-defaults/', 'usr/sbin/', 'usr/libexec/']): p.chmod(0o755)
+manifest = {str(p.relative_to(OUT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(OUT.rglob('*')) if p.is_file()}
+(ROOT/'reports/overlay-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+(ROOT/'reports/source-pin.json').write_text(json.dumps({'cortex':PINNED_CORTEX,'openwrt':'25.12.7','target':'ramips/mt7621','profile':'tplink_archer-c6-v3','delivery':'Official ImageBuilder plus audited file overlay; not an upstream release'},indent=2)+'\n')
+print(f'Prepared {len(manifest)} overlay files; no router contacted.')

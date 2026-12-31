@@ -1,0 +1,13 @@
+upstream/
+downloads/
+overlay/
+artifacts/
+.local/
+__pycache__/
+*.pyc
+preview/.venv/
+preview/config/
+preview/system.json
+preview/system.uc
+reports/*
+!reports/.gitkeep

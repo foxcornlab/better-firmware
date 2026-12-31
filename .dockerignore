@@ -1,0 +1,10 @@
+upstream
+downloads
+overlay
+artifacts
+reports
+.git
+
+.local
+preview/config
+__pycache__
