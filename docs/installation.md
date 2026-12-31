@@ -95,8 +95,10 @@ Firmware setup guide on first login. The guide asks you to:
    and OpenWrt’s assigned NTP Pool servers; existing NTP settings are kept.
 3. Choose automatic IP (DHCP), PPPoE, or keep the existing WAN settings. For
    PPPoE, enter the ISP-supplied login and password. Only enter a WAN MAC override
-   if your provider requires it. For tagged VLANs, static IP, or advanced WAN
-   settings, use **Settings → Internet** after setup.
+   if your provider requires it. If your provider or old router specifies a PPPoE
+   MTU, enter it; otherwise leave the field blank. MTU does not fix a rejected
+   login. For tagged VLANs, static IP, or other advanced WAN settings, use
+   **Settings → Internet** after setup.
 4. Optionally set the Wi-Fi name and password for the LAN access points. The
    chosen country controls Wi-Fi radio rules. Leave Wi-Fi unchanged to configure
    it later.

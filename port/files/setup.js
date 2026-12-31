@@ -144,6 +144,12 @@ return view.extend({
 				validate: v => v.trim() && !/[\x00-\x1f\x7f]/.test(v) ? null : _('Enter the username from your provider.') });
 			f.input('password', _('PPPoE password'), '', { password: true, trim: false, show: ppp,
 				validate: v => v && !/[\x00-\x1f\x7f]/.test(v) ? null : _('Enter the password from your provider.') });
+			f.input('mtu', _('PPPoE MTU (optional)'), '', {
+				show: ppp, placeholder: _('Automatic'),
+				help: _('Enter the MTU from your provider or previous router. Leave blank to keep the current setting or use the default.'),
+				validate: v => !v || (/^[0-9]{4}$/.test(v) && +v >= 1280 && +v <= 1492)
+					? null : _('Enter a whole number from 1280 to 1492, or leave it blank.')
+			});
 			f.input('mac', _('WAN MAC address (optional)'), '', {
 				show: canClone, placeholder: '02:00:00:00:00:01',
 				validate: v => !v || (/^(?:[\da-f]{2}:){5}[\da-f]{2}$/i.test(v) &&
@@ -203,6 +209,8 @@ return view.extend({
 						E('li', {}, [ _('Region: %s').format(this.locationOptions.find(([code]) => code == loc?.country)?.[1] || '') ]),
 						loc?.zone ? E('li', {}, [ _('Time zone: %s').format(formatZone(loc.zone)) ]) : '',
 						E('li', {}, [ _('Internet: %s').format(protocolNames[wan]) ]),
+						wan == 'pppoe' && this.forms[INTERNET]?.values().mtu
+							? E('li', {}, [ _('PPPoE MTU: %s').format(this.forms[INTERNET].values().mtu) ]) : '',
 						wan != 'keep' && this.forms[INTERNET]?.values().mac ? E('li', {}, [ _('WAN MAC override entered.') ]) : '',
 						E('li', {}, [ wifiReady && wifi?.enable ? _('Wi-Fi: %s').format(wifi.ssid) : _('Wi-Fi settings unchanged.') ])
 					]) : '',
@@ -249,6 +257,8 @@ return view.extend({
 					uci.set('network', 'wan', 'username', wan.username.trim());
 					uci.set('network', 'wan', 'password', wan.password);
 					uci.set('network', 'wan', 'ipv6', 'auto');
+					if (wan.mtu)
+						uci.set('network', 'wan', 'mtu', wan.mtu);
 				} else {
 					['username', 'password', 'ipaddr', 'netmask', 'gateway'].forEach(k => uci.unset('network', 'wan', k));
 				}

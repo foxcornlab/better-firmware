@@ -4,7 +4,10 @@ set -eu
 umask 077
 [ -f /.dockerenv ] && [ -r /project/port/ota/better-firmware-ota ] || exit 2
 mkdir -p /rom/usr/share/better-firmware /tmp/sysinfo /tmp/fixture /etc
-cp /project/port/ota/version.json /rom/usr/share/better-firmware/version.json
+# Fixed v0.2.0 -> v0.2.1 fixture. Bumping the shipping version must not
+# change the installed baseline or the signed-update test cases below.
+printf '%s\n' '{"schema":1,"board":"tplink,archer-c6-v3","target":"ramips/mt7621","config_epoch":1,"release_sequence":1,"tag":"v0.2.0"}' \
+ >/rom/usr/share/better-firmware/version.json
 echo 'tplink,archer-c6-v3' >/tmp/sysinfo/board_name
 usign -G -p /rom/usr/share/better-firmware/release.pub -s /tmp/fixture/test.sec
 cat >/usr/bin/curl <<'MOCK'

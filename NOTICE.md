@@ -23,4 +23,5 @@ the package manifest and CycloneDX BOM identify them. This local development
 handoff is not a public firmware distribution. Before public redistribution,
 prepare corresponding source for all required components and review their notices.
 
-There is no warranty. Hardware validation has not been performed.
+There is no warranty. See the [Archer C6 US v3.20 test record](docs/validation/archer-c6-us-v3.20.md)
+for the exact build and hardware test scope.
