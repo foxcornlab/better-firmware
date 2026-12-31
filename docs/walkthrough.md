@@ -123,6 +123,9 @@ it applies to your exact stock firmware and region before following it.
 
 ## 5. Signed OTA
 
+For supported updates after installation, use the router’s Updates screen;
+there is no new file to download on your computer. Signed OTA is not live yet.
+
 ![Firmware Updates page with the check-and-stage action](screenshots/current/updates-light-desktop.png)
 
 1. Under **Settings → Updates**, select **Check and stage GitHub update**.
@@ -152,3 +155,4 @@ it applies to your exact stock firmware and region before following it.
 
 For more detail, see [installation requirements](installation.md),
 [feature availability](features.md) and [known issues](known-issues.md).
+If your issue isn’t listed, [report it on GitHub](https://github.com/foxcornlab/better-firmware/issues/new?template=bug.md). Share your firmware version and hardware revision; don’t attach backups or post passwords.

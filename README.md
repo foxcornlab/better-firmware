@@ -26,9 +26,13 @@ The simulator and screenshots use sample data. Try it on [GitHub Pages](https://
 image passed the on-device compatibility check, but was not flashed.
 Both use OpenWrt 25.12.7. **Signed OTA is not live.**
 
-- [GitHub Releases](https://github.com/foxcornlab/better-firmware/releases) lists public releases when available.
-- [Builds on GitHub Actions](https://github.com/foxcornlab/better-firmware/actions/workflows/build.yml) has review artifacts from successful runs. These require sign-in and expire after 14 days.
-- [The illustrated walkthrough](docs/walkthrough.md) shows which file to choose, how to back up, and where to stop for a no-flash check. Use **factory** only for a verified stock installation route. Use **sysupgrade** for an already compatible OpenWrt installation.
+| I want to… | Start here |
+| --- | --- |
+| **Install from TP-Link firmware** | Download the **factory** `.bin` from [Releases](https://github.com/foxcornlab/better-firmware/releases) when available. Follow the [illustrated stock install](docs/walkthrough.md#2-first-install-from-tp-link-firmware). |
+| **Update Better Firmware** | Go to [Settings → Updates](docs/walkthrough.md#5-signed-ota) on the router once signed OTA goes live. No manual download for a supported OTA update. |
+| **Report a bug** | [Open a GitHub issue](https://github.com/foxcornlab/better-firmware/issues/new?template=bug.md) with your firmware version and what you saw. Leave out passwords and backups. |
+
+**Release status:** The public firmware downloads and first signed OTA are not live yet. [Actions builds](https://github.com/foxcornlab/better-firmware/actions/workflows/build.yml) are temporary review artifacts, not public releases.
 
 ## RAM and storage
 
