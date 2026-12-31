@@ -91,9 +91,9 @@ separate decision after I review the exact image and recovery plan.
   variant. Enabling on hardware requires driver-reported mesh support and peer
   testing. It does **not** join TP-Link OneMesh, EasyMesh or Deco. See
   [mesh setup and limits](docs/mesh.md).
-- GitHub release discovery. **OTA installation is not enabled.** See [the complete update plan](docs/updates.md)
-  for signing, image checks, configuration compatibility, source packaging,
-  release approval, installation and recovery gates.
+- Signed GitHub OTA: background release discovery, verified download and
+  staging, then an explicit install and reboot approval. Installation stays
+  locked until physical recovery is verified. See the [OTA and release guide](docs/updates.md).
 
 Phone/VoIP, GPON provisioning, Nokia IPTV provisioning, TR-069, NAS and the
 Nokia dual-slot installer/updater are excluded. Generic VLAN/multicast controls

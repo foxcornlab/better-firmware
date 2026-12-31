@@ -1,119 +1,106 @@
-# GitHub OTA design and release gates
+# Signed GitHub OTA for Better Firmware
 
-Repository: https://github.com/foxcornlab/better-firmware
+Pushing to `main` builds **review artifacts**, not a router update. The router
+checks this project's latest stable GitHub release in the background and can
+download its signed sysupgrade asset from the **Updates** screen. It will
+never reboot or install firmware on its own.
 
-## How code changes become an update
+## What's available on the router
 
-Ordinary contributions are source changes, not router updates:
+| Step | Behavior |
+| --- | --- |
+| Discover | Check GitHub after boot and every six hours for the latest stable tag. A discovered tag is not yet trusted. |
+| Check and stage GitHub update | Fetch the release manifest and detached signature from this repository. Verify them using the build's pinned public key, then enforce the C6 board, target, release sequence, configuration compatibility, exact asset name, size, and validity window. |
+| Preflight | Download only the signed sysupgrade asset into temporary storage, check its SHA-256 and size, then run OpenWrt's normal `sysupgrade -T` validation. No flash is written. |
+| Review and install | Available only after recovery has been verified and an administrator has enabled installation. Review the version and hash and explicitly confirm. The router rechecks the exact approved bytes, then starts the standard OpenWrt upgrade. |
+| Discard | Remove the staged files. A reboot also clears staging. |
+
+The initial stock-to-OpenWrt flash is still a separate operation requiring a
+factory image and compatible stock route. OTA never uses a factory image. This
+router does not have a guaranteed dual-slot rollback.
+
+### Installation safety gate
+
+New images can discover and stage updates, but installation is locked by
+default. Only after verifying a real wired recovery on the exact hardware
+(including the correct stock recovery file and procedure) may the administrator
+enable installation at the router's root shell:
 
 ```sh
-git checkout -b fix/describe-the-change
-# Edit port/files or the generator; run the documented checks.
-git add <reviewed-source-and-doc-files>
-git commit -m "Describe the resulting behaviour"
-git push -u origin fix/describe-the-change
-# Open a pull request against this repository's main branch.
+umask 077
+printf 'recovery-verified-v1\n' > /etc/better-firmware-ota.enabled
+chmod 600 /etc/better-firmware-ota.enabled
 ```
 
-The PR describes the problem, final behaviour, tests, screenshots and limitations.
-A maintainer reviews it and merges after checks pass. Relevant main changes trigger
-the development firmware build; a manual workflow dispatch is also available.
-GitHub Actions attaches images/checksums/logs to that run. It does not install
-them, and a commit on main is not automatically a stable release.
+Remove the marker to lock installation again. Do not enable it merely because a
+recovery page appeared. Back up settings privately before each upgrade, use
+Ethernet and stable power, and keep another internet connection available.
+Never use force to bypass a failed compatibility check. A configuration epoch
+change requires a separately reviewed migration; the current OTA path rejects it.
 
-When the release gates below are complete, a maintainer will select a tested
-commit, bump the project version/source pins as needed, create a version tag,
-build and sign its exact release assets, prepare a draft with release notes and
-hardware results, then approve publication. The router's Check GitHub releases
-action discovers published stable releases. Download/staging and installation
-will remain separate user actions; current code implements discovery only.
-Do not commit firmware binaries, private signing keys or simulator state to git.
+## Maintainer release process
 
-No signed production release or release key is configured yet. The instructions
-below describe the implementation and review gates still required, not a claim
-that pushing a tag today creates a usable OTA update.
+1. Open a PR and pass CI. Before building the next release, bump the stable tag
+   and the strictly increasing `release_sequence` in `port/ota/version.json`.
+   Keep `config_epoch` unchanged only if preserving existing configuration is
+   supported. The initial image has a floor of 1 (`v0.2.0`); use a newer
+   sequence and tag for its first OTA. Pin the release to the exact tested
+   source commit and ImageBuilder inputs.
+2. Build the exact Archer C6 profile; save its manifest, CycloneDX BOM, profile
+   and checksums. Test the actual candidate on wired hardware, including boot,
+   Ethernet, Wi-Fi, PPPoE and recovery. Complete the corresponding-source and
+   license review in [NOTICE.md](../NOTICE.md); the basic development source
+   handoff is not complete corresponding source. Do not distribute a final
+   binary on the basis of simulator or build checks alone.
+3. Prepare the release in a new directory. The helper accepts only the
+   exact C6 sysupgrade image recorded by that build, and binds it and the
+   reviewed source archive to the source commit:
 
-## Implemented in 0.2.0-dev
+```sh
+python3 scripts/prepare-ota-release.py \
+  --version port/ota/version.json \
+  --profiles artifacts/profiles.json \
+  --image /absolute/path/to/the-tested-better-firmware-sysupgrade.bin \
+  --source-archive /absolute/path/to/reviewed-corresponding-source.tar.gz \
+  --source-commit '<tested 40-character commit>' --output ./release-to-review
+```
 
-- A Cortex Updates page checks the repository's latest published stable release
-  through GitHub's HTTPS API. Checks are cached for five minutes on the router.
-  Failure or an empty release list leaves installation unavailable.
-- The local simulator has a clearly marked staging/cancel exercise. It does not
-  download a real image or demonstrate cryptographic verification.
-- GitHub Actions runs source checks and assembles the pinned official C6 profile
-  with this port's overlay. Images, manifest, BOM and checksums are uploaded as
-  temporary development artifacts, not automatically published OTA releases.
-- There is no background installation, remote shell script execution, `-F`
-  upgrade, bootloader modification or automatic reboot in the updater.
+4. Sign the exact manifest bytes using established OpenWrt `usign` on a
+   trusted machine. Verify with `port/ota/release.pub` before publication. The
+   private release key is **not** in GitHub, CI artifacts or the firmware. Keep
+   it offline, with a private backup. Do not sign arbitrary builds or generate
+   replacement keys without a reviewed key rotation plan.
 
-## Release flow to implement before enabling OTA installation
+```sh
+usign -S -s /private/path/to/release.sec \
+  -m release-to-review/better-firmware-ota.json \
+  -x release-to-review/better-firmware-ota.json.sig
+usign -V -p port/ota/release.pub \
+  -m release-to-review/better-firmware-ota.json \
+  -x release-to-review/better-firmware-ota.json.sig
+```
 
-1. Use explicit version tags, e.g. `v0.2.0-rc1`, and separate release-candidate
-   and stable channels. The current GitHub check only discovers stable releases.
-2. Pin the OpenWrt release, target, C6 profile, Cortex commit and package inputs.
-   Build in a clean Linux environment. Run mapper/backend/UI tests and compare
-   all installed custom files against the recorded overlay manifest.
-3. Produce a release manifest with schema version, project version, exact source
-   commit, OpenWrt release, target, supported board, compatibility version,
-   factory/sysupgrade asset names, byte sizes and SHA-256 hashes. Bind the
-   manifest to a complete corresponding-source archive and its hash.
-4. Sign the exact manifest bytes with OpenWrt's established `usign` tooling.
-   Generate and back up a dedicated release key outside this repository. Keep
-   its private key in a protected release environment or offline signing setup;
-   embed only the public verification key in firmware. No key has been generated
-   or configured by this development work. A checksum file alone is insufficient
-   authority to install an image.
-5. Put signing behind a protected GitHub Environment with a human reviewer.
-   Pull requests and ordinary builds must never receive the signing secret.
-   Build once; promote those exact tested bytes to a draft release. Publish only
-   after hardware/recovery results and source/license packaging are reviewed.
-6. Add an on-device staging backend with fixed allowed GitHub release/asset
-   destinations. Treat release metadata as untrusted input: no shell evaluation,
-   arbitrary URLs or execution. Apply size/time/free-space limits before download.
-7. Verify the manifest signature using the embedded key, then verify the staged
-   image's byte size and SHA-256. Match the running board, target, version/channel
-   policy and compatibility layout. Run standard `sysupgrade -T` on the staged
-   image. Reject wrong board, unsigned/changed/truncated files, stale metadata,
-   incompatible layout and failed preflight results. Never offer force upgrade.
-8. Show release notes, version, signature/preflight results and configuration
-   compatibility. Offer a backup download and make the user choose whether to
-   keep compatible configuration. A fresh config is required across incompatible
-   layout changes; the official C6 image currently warns about swconfig → DSA.
-9. Require a separate explicit Install action before invoking standard OpenWrt
-   sysupgrade with the already verified local file. Polling/checking/staging must
-   never trigger installation. Keep the install endpoint disabled until these
-   checks and recovery tests pass on real C6 hardware.
-10. Explain disconnection and reconnect timing. Confirm the new version after
-    reconnect. This C6 build does not provide Nokia dual-slot rollback: a failed
-    flash can require wired recovery. A retained old download is not automatic
-    rollback. Test the exact US revision's recovery path before enabling OTA.
+5. Create a **draft GitHub release** against that exact tag and tested commit.
+   Upload the entire prepared set: manifest, signature, exact signed binary
+   and corresponding-source archive. Include hardware evidence and known
+   issues. Verify the draft assets and have a maintainer approve promotion.
+   Once verified, publish it as the latest stable release. Prefer immutable
+   releases where the repo supports them. Do not repoint tags, replace signed
+   assets, or publish a prerelease as stable to bypass the rollout.
+6. Router confirmation is still required to install. After reconnecting, verify
+   the new version and real connectivity. A published or uploaded image is
+   not proof of successful installation.
 
-## Required validation
+Manifest validity is limited to 90 days. If it expires, use a newly reviewed and
+signed release rather than editing the JSON or relaxing verification. If the
+router clock is wrong, restore correct time before retrying staging.
 
-Test no release, API rate limit/offline/timeout, prerelease and stable channels,
-wrong model, invalid signature, hash/size mismatch, expired manifest, unsupported
-schema, incompatible config, insufficient space, power loss/recovery, cancel,
-repeat staging, concurrent requests and install authorization. Use known-good
-libraries/tooling for verification; do not implement custom cryptography.
+## Validation
 
-Test actual wired upgrades on spare hardware before using the only internet
-router. Publish a hardware matrix distinguishing build-only, boot-tested and
-upgrade/recovery-tested devices. Never label simulator success as hardware proof.
-
-## Source and license packaging
-
-This repository contains the port, source-fetch pin and build recipe. Cortex is
-retrieved from its exact upstream commit with original notices. Before publishing
-firmware binaries as GitHub releases, provide required corresponding sources for
-the exact OpenWrt kernel, packages, patches and build scripts, including source
-dependencies and licenses. A Cortex-only archive or ImageBuilder alone does not
-establish that requirement. Development artifacts are not a finished OTA channel.
-
-## Ownership and maintenance
-
-Protect main and release tags, require passing checks and review, keep signing
-secrets out of fork workflows, and rotate keys using a documented trusted update
-path. Do not delete or silently replace released images; issue a new version and
-mark a bad release withdrawn. Record upstream security fixes and package changes
-in release notes. Standard OpenWrt ASU cannot be assumed to preserve this overlay;
-the project build must include it in every release.
+`scripts/test-ota.sh` runs in a networkless, disposable OpenWrt container.
+It uses real `usign` and `jsonfilter`, with a fixture for GitHub and a mock
+`sysupgrade`. It covers signature failure, wrong target, rollback, expiry,
+configuration epoch mismatch, altered image, failed preflight, cancel, locked
+installation and exact approved hash checking. These tests do **not** exercise
+real downloads, flash, reboot, or recovery on the Archer C6. No physical OTA
+is verified until those checks are done on the exact target.

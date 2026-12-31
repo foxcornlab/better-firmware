@@ -26,8 +26,8 @@ code/UI, not a measured hardware result.
 | Mesh backhaul | Experimental 802.11s + SAE UI and wpad variant | Config Apply tested; no mesh peers/radio link |
 | OneMesh / EasyMesh / Deco | Not implemented | No compatibility promise with stock TP-Link satellites |
 | Fast roaming / central mesh management | Not added | 802.11s backhaul alone does not provide these |
-| GitHub release discovery | Included | Physical-device workflow not validated |
-| OTA installation | Not enabled | Staging/cancel exercise only; signing/recovery gates open |
+| GitHub release discovery | Automatic stable-tag discovery | Tag discovery is not signature verification |
+| Signed GitHub OTA | Signed staging and user-approved install path | Installation locked until exact-hardware recovery verification; not hardware-tested |
 | Standard LuCI backup/flash page | Retained | No physical flash performed |
 | Nokia VoIP / GPON / IPTV provisioning | Removed | No matching C6 hardware/services |
 | Nokia dual-slot rollback | Not included | Must establish the C6's wired recovery path |

@@ -12,5 +12,8 @@ jobs:
       - run: python3 scripts/prepare_overlay.py
       - run: find overlay/www -name '*.js' -print0 | xargs -0 -n1 node --check
       - run: python3 scripts/test-unit.py
+      - run: python3 scripts/test-ota-release.py
+      - name: Test signed OTA in a networkless OpenWrt container
+        run: bash scripts/test-ota.sh
       - name: Check shell syntax
         run: for f in scripts/*.sh; do bash -n "$f"; done

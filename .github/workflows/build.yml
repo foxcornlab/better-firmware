@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['port/**', 'scripts/prepare_overlay.py', 'scripts/build-image.sh', 'Dockerfile.builder', '.github/workflows/build.yml']
+    paths: ['port/**', 'scripts/prepare_overlay.py', 'scripts/build-image.sh', 'scripts/prepare-ota-release.py', 'Dockerfile.builder', '.github/workflows/build.yml']
 permissions:
   contents: read
 jobs:

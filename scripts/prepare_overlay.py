@@ -74,7 +74,7 @@ p=OUT/(C+'app.css');p.write_text(p.read_text()+'''\n/* C6: each band scrolls ind
 # Experimental 802.11s controls, with no mesh interface enabled by default.
 write(V+'set/mesh.js',(ROOT/'port/files/mesh.js').read_text())
 write('usr/share/rpcd/ucode/c6-mesh.uc',(ROOT/'port/files/mesh.uc').read_text())
-write('usr/share/rpcd/acl.d/c6-cortex.json',json.dumps({'c6-cortex':{'description':'C6 mesh capabilities and release status','read':{'ubus':{'c6.mesh':['status'],'c6.updates':['check']}}}},indent=2)+'\n')
+write('usr/share/rpcd/acl.d/c6-cortex.json',json.dumps({'c6-cortex':{'description':'C6 mesh capabilities and release status','read':{'ubus':{'c6.mesh':['status'],'c6.updates':['check']}},'write':{'ubus':{'c6.updates':['stage','cancel','install']}}}},indent=2)+'\n')
 menu['admin/settings/mesh']={'title':'Mesh','order':35,'action':{'type':'view','path':'cortex/set/mesh'},'depends':{'acl':['luci-app-cortex','c6-cortex']}}
 menu_file.write_text(json.dumps(menu,indent=2)+'\n')
 
@@ -130,9 +130,15 @@ edit(mgmt, "\n\t\t\tthis.section('cwmp', _('TR-069'), this.cwmp()),", '')
 method(mgmt, 'cwmp', 'cwmp() { return []; },')
 edit(mgmt, "\n\t\t\tthis.row(_('Setup'), this.link('list-checks', _('Run setup again'), { href: L.url('admin/setup') })),", '')
 
-# Local, standard LuCI upgrade path: no DTTOS updater, download or slot RPCs.
+# Better Firmware signed release updater, separate from upstream device-specific updaters.
 write(V+'set/updates.js',(ROOT/'port/files/updates.js').read_text())
 write('usr/share/rpcd/ucode/c6-updates.uc',(ROOT/'port/files/updates.uc').read_text())
+write('usr/libexec/better-firmware-ota',(ROOT/'port/ota/better-firmware-ota').read_text(),True)
+for item in ('version.json','release.pub'):
+    write('usr/share/better-firmware/'+item,(ROOT/'port/ota'/item).read_text())
+write('etc/init.d/better-firmware-ota',(ROOT/'port/ota/better-firmware-ota.init').read_text(),True)
+write('lib/upgrade/keep.d/better-firmware-ota','/etc/better-firmware-ota.enabled\n')
+
 write('usr/share/rpcd/ucode/cortex-hw.uc', """'use strict';
 // No factory partition, GPON identity, voice driver or bootloader access.
 return {'cortex.hw':{offload:{call:function(){return {software:true,hardware_driver:null,hardware:null,flows:{total:0,software:0,hardware:0}};}}}};
@@ -181,6 +187,7 @@ fi
 /etc/init.d/cortex-live enable
 /etc/init.d/cortex-clientid enable
 /etc/init.d/cortex-latency enable
+/etc/init.d/better-firmware-ota enable
 exit 0
 """, True)
 
