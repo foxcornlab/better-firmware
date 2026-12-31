@@ -7,7 +7,7 @@ code/UI, not a measured hardware result.
 | Feature | Included / available | Validation and limitations |
 |---|---|---|
 | Better Firmware interface | Adapted Cortex theme, TP-Link identification | Actual LuCI views; some layout issues remain |
-| First-run setup guide | Administrator, DHCP/PPPoE, optional WAN MAC, Wi-Fi, review | Dummy settings and checked apply exercised in the local Mac simulator; physical first boot and ISP login still unverified |
+| First-run setup guide | Administrator, region/time zone, DHCP/PPPoE, optional WAN MAC, Wi-Fi, review | Dummy settings and checked apply exercised in the local Mac simulator; physical first boot and ISP login still unverified |
 | Dashboard / topology / clients / ports | Included | Synthetic clients, traffic, uptime and port state |
 | Light and dark appearance | Included | Captured and reviewed; mid-width issue recorded |
 | Mobile interface | Inherited responsive UI + clipping fixes | 320–768px checks passed in the recorded run; full suite not green |
