@@ -16,5 +16,7 @@ jobs:
       - run: python3 scripts/test-ota-release.py
       - name: Test signed OTA in a networkless OpenWrt container
         run: bash scripts/test-ota.sh
+      - name: Test dnsmasq ordering without Internet access
+        run: bash scripts/test-dns.sh
       - name: Check shell syntax
         run: for f in scripts/*.sh; do bash -n "$f"; done

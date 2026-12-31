@@ -22,13 +22,17 @@ elif op == 'set':
     values[k] = v
 elif op == 'batch':
     for line in sys.stdin:
-        if line.startswith('set '):
-            k, v = line[4:].strip().split('=', 1)
-            values[k] = v.strip("'")
+        if line.startswith(('set ', 'add_list ')):
+            command, expr = line.strip().split(' ', 1)
+            k, v = expr.split('=', 1)
+            if command == 'set':
+                values[k] = v.strip("'")
+            else:
+                values.setdefault(k, []).append(v.strip("'"))
 state.write_text(json.dumps(values))
 '''
 BASE = {'system.@system[0].hostname': 'OpenWrt', 'network.lan.ipaddr': '192.168.1.1',
-        'network.wan.proto': 'dhcp'}
+        'network.wan.proto': 'dhcp', 'dhcp.@dnsmasq[0]': 'dnsmasq'}
 
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -42,21 +46,29 @@ with tempfile.TemporaryDirectory() as tmp:
     script.write_text(content.replace('/etc/', str(root / 'etc') + '/').split('# Ad blocking')[0] + '\n')
     state = root / 'state.json'
     env = dict(os.environ, FIXTURE=str(state), PATH=str(root / 'bin') + os.pathsep + os.environ['PATH'])
-    for changed, password, expected in [
-        ({}, '', '0'),
-        ({'network.lan.ipaddr': '192.168.1.1/24'}, '', '0'),
-        ({}, '$test-hash', '1'),
-        ({'network.wan.proto': 'pppoe'}, '', '1'),
-        ({'system.@system[0].hostname': 'AlreadyConfigured'}, '', '1'),
-        ({'cortex.setup': 'setup', 'cortex.setup.done': '0'}, '$test-hash', '0'),
-        ({'cortex.setup': 'setup', 'cortex.setup.done': '1'}, '', '1'),
+    for changed, password, expected, expected_dns in [
+        ({}, '', '0', ['1.1.1.1', '8.8.8.8']),
+        ({'network.lan.ipaddr': '192.168.1.1/24'}, '', '0', ['1.1.1.1', '8.8.8.8']),
+        ({}, '$test-hash', '1', None),
+        ({'network.wan.proto': 'pppoe'}, '', '1', None),
+        ({'system.@system[0].hostname': 'AlreadyConfigured'}, '', '1', None),
+        ({'cortex.setup': 'setup', 'cortex.setup.done': '0'}, '$test-hash', '0', None),
+        ({'cortex.setup': 'setup', 'cortex.setup.done': '1'}, '', '1', None),
+        ({'dhcp.@dnsmasq[0].server': '192.0.2.10'}, '', '0', '192.0.2.10'),
+        ({'dhcp.@dnsmasq[1]': 'dnsmasq'}, '', '0', None),
+        ({'network.wan.dns': '192.0.2.10', 'network.wan.peerdns': '0'}, '', '0', None),
+        ({'cortex.setup': 'setup', 'cortex.setup.done': '1', 'dhcp.@dnsmasq[0].server': '94.140.14.14'},
+         '$test-hash', '1', '94.140.14.14'),
     ]:
         state.write_text(json.dumps(BASE | changed))
         (root / 'etc/shadow').write_text('root:' + password + ':0:0:99999:7:::\n')
         subprocess.run(['/bin/sh', str(script)], check=True, env=env)
         result = json.loads(state.read_text())
         assert result['cortex.setup.done'] == expected, changed
+        assert result.get('dhcp.@dnsmasq[0].server') == expected_dns, changed
+        if isinstance(expected_dns, list):
+            assert result['dhcp.@dnsmasq[0].noresolv'] == result['dhcp.@dnsmasq[0].strictorder'] == '1'
         assert result['network.wan.proto'] == (BASE | changed)['network.wan.proto']
         if 'system.@system[0].hostname' in changed:
             assert result['system.@system[0].hostname'] == changed['system.@system[0].hostname']
-print('First-boot defaults: seven fresh, in-progress and existing-install fixtures passed.')
+print('First-boot defaults: eleven fresh, in-progress and existing-install DNS fixtures passed.')

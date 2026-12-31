@@ -77,7 +77,9 @@ write('usr/share/rpcd/ucode/c6-mesh.uc',(ROOT/'port/files/mesh.uc').read_text())
 write('usr/share/rpcd/acl.d/c6-cortex.json',json.dumps({'c6-cortex':{'description':'C6 setup, mesh and firmware updates','write':{'ubus':{'c6.updates':['stage','cancel','install']},'uci':['cortex']},'read':{'ubus':{'c6.mesh':['status'],'c6.updates':['check'],'cortex.setup':['status']},'uci':['cortex']}}},indent=2)+'\n')
 write(V+'setup.js',(ROOT/'port/files/setup.js').read_text())
 write(C+'set.css',(OUT/(C+'set.css')).read_text()+'''
-/* Keep the Mesh editor's actions below its fields instead of covering them. */
+/* Keep the DNS and Mesh actions below their fields instead of covering them. */
+.c6-dns-profile .u-ebar { position: static; gap: 16px; margin: 20px 0 0; padding: 12px 0 0; background: transparent; }
+.c6-dns-profile .u-ebar .btn { min-height: 44px; margin: 0; }
 .c6-mesh-page .u-ebar {
  position: static; gap: 16px; margin: 24px 0 0; padding: 14px 0 0; background: transparent;
 }
@@ -157,6 +159,10 @@ edit(C+'dashw.js', "calls: _('Phone Calls')", "")
 method(V+'dashboard.js', 'loadCalls', 'loadCalls() { return Promise.resolve(); },')
 
 internet = V+'set/internet.js'
+write(C+'dns.js',(ROOT/'port/files/dns.js').read_text())
+p=OUT/internet
+p.write_text(p.read_text().replace("'use strict';", "'use strict';\n'require cortex.dns as dns';", 1))
+edit(internet, '\t\t\t/* failover / load balance (package cortex-multiwan) */', '\t\t\tdns.editor(),\n\t\t\t/* failover / load balance (package cortex-multiwan) */', 1)
 edit(internet, '\n\t\t\tthis.fibre(),', '')
 edit(internet, '\n\t\t\tthis.ponIdentity(),', '')
 edit(internet,"set.loadOpt([ set.GPON_ID_CONF, 'sqm', 'g2425g-fibre' ]).then((h) => h.indexOf(set.GPON_ID_CONF) >= 0 || null)","set.loadOpt([ 'sqm' ]).then(() => null)")
@@ -213,7 +219,7 @@ for p in (OUT/'usr/share/rpcd/acl.d').glob('luci-app-cortex*.json'):
             if 'uci' in part: part['uci'] = [x for x in part['uci'] if not x.startswith('g2425g')]
     p.write_text(json.dumps(obj,indent=2)+'\n')
 
-# Preserve networking, DNS and radio defaults from the official C6 profile.
+# Preserve network/radio defaults; set DNS only on an untouched installation.
 for p in (OUT/'etc/uci-defaults').glob('*luci-cortex*'):
     if p.name not in ['30_luci-theme-cortex', '80_luci-cortex-uhttpd', '81_luci-cortex-statistics']: p.unlink()
 edit('etc/uci-defaults/81_luci-cortex-statistics','pppoe-|pon[0-9]|wg|usbwan|','pppoe-|wg|')
@@ -236,7 +242,24 @@ case "$(uci -q get cortex.setup.done)" in
    OpenWrt:192.168.1.1:dhcp|OpenWrt:192.168.1.1/24:dhcp)
     [ -n "$pw" ] || done=0 ;;
   esac
-  uci -q set "cortex.setup.done=$done" ;;
+  uci -q set "cortex.setup.done=$done"
+  # Keep existing dnsmasq forwarders and WAN DNS choices on upgrades.
+  if [ "$done" = 0 ] && [ "$(uci -q get 'dhcp.@dnsmasq[0]')" = dnsmasq ] &&
+     ! uci -q get 'dhcp.@dnsmasq[1]' >/dev/null &&
+     ! uci -q get 'dhcp.@dnsmasq[0].server' >/dev/null &&
+     [ "$(uci -q get 'dhcp.@dnsmasq[0].noresolv')" != 1 ] &&
+     [ "$(uci -q get 'dhcp.@dnsmasq[0].allservers')" != 1 ] &&
+     ! uci -q get network.wan.dns >/dev/null &&
+     [ "$(uci -q get network.wan.peerdns)" != 0 ]; then
+   uci -q batch <<'DNS_EOF'
+add_list dhcp.@dnsmasq[0].server='1.1.1.1'
+add_list dhcp.@dnsmasq[0].server='8.8.8.8'
+set dhcp.@dnsmasq[0].noresolv='1'
+set dhcp.@dnsmasq[0].strictorder='1'
+commit dhcp
+DNS_EOF
+  fi
+  ;;
 esac
 [ "$(uci -q get 'system.@system[0].hostname')" != OpenWrt ] ||
  uci -q set 'system.@system[0].hostname=Archer-C6'

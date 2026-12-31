@@ -26,6 +26,9 @@ FRESH=os.environ.get('C6_PREVIEW_FRESH') == '1'
 PORT=int(os.environ.get('C6_PREVIEW_PORT','8089'))
 if FRESH:
     defaults['cortex']['setup']['done']='0'
+    for section in defaults['dhcp'].values():
+        if section['.type']=='dnsmasq':
+            section.update(server=['1.1.1.1','8.8.8.8'], noresolv='1', strictorder='1')
     defaults['network']['wan'].update(proto='dhcp')
     for k in ('username','password','mtu'): defaults['network']['wan'].pop(k,None)
     for s in defaults['wireless'].values():
