@@ -355,7 +355,7 @@ lat = PKG/'cortex-latency/files'
 for src,dst in [('cortex-latency.uc','usr/sbin/cortex-latency'),('cortex-latency.init','etc/init.d/cortex-latency'),('cortex-latency.config','etc/config/cortex-latency'),('lib/cortex/latency.uc','usr/share/ucode/cortex/latency.uc'),('rpcd-cortex-latency.uc','usr/share/rpcd/ucode/cortex-latency.uc'),('acl-cortex-latency.json','usr/share/rpcd/acl.d/cortex-latency.json'),('cortex-latency.keep','lib/upgrade/keep.d/cortex-latency')]:
     write(dst,(lat/src).read_text(),dst.startswith(('usr/sbin','etc/init.d')))
 write('usr/share/ucode/cortex/common.uc',(PKG/'cortex-common/files/lib/cortex/common.uc').read_text())
-write('etc/c6-cortex-release',json.dumps({'version':'0.2.0-dev','openwrt':'25.12.7','board':'tplink,archer-c6-v3','cortex_commit':PINNED_CORTEX,'hardware_tested':False},indent=2)+'\n')
+write('etc/c6-cortex-release',json.dumps({'version':version_tag,'openwrt':'25.12.7','board':'tplink,archer-c6-v3','cortex_commit':PINNED_CORTEX},indent=2)+'\n')
 method(V+'set/cybersecure.js','draw', '''draw() {
 		const installed = !!uci.get('adblock-fast', 'config');
 		dom.content(this.root, [
