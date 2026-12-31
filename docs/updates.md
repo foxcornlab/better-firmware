@@ -7,6 +7,11 @@ never reboot or install firmware on its own.
 
 ## What's available on the router
 
+![Firmware Updates page showing the check-and-stage control](screenshots/current/updates-light-desktop.png)
+
+For beginner-friendly screenshots of backup, upload and the separate LuCI
+confirmation, see the [manual update walkthrough](walkthrough.md#4-manual-update-from-openwrt-or-better-firmware).
+
 | Step | Behavior |
 | --- | --- |
 | Discover | Check GitHub after boot and every six hours for the latest stable tag. A discovered tag is not yet trusted. |

@@ -68,6 +68,9 @@ verify every stock firmware version or the full recovery path.
 
 ## Installation is a separate approved stage
 
+For screenshots of the manual upgrade screens and where to cancel a dry run,
+see [Manual update from OpenWrt or Better Firmware](walkthrough.md#4-manual-update-from-openwrt-or-better-firmware).
+
 Have the agent show the exact image, hash, method, backup and recovery plan.
 Approve that specific operation only when the prerequisites are met. Follow the
 verified stock instructions for an initial install; use standard OpenWrt LuCI
