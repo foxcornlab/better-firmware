@@ -18,7 +18,8 @@ they show the recovery page and the stock interface, not Better Firmware.
   or TP-Link's support page for your purchase region. Extract the **.bin** from
   the ZIP and save it locally before taking the router offline. The maintainer
   recovered **US 1.0.16 Build 20230828**. The video uses an older build; do not
-  copy its filename or treat the version shown in it as a recommendation.
+  copy its filename, use the BIN linked in the video description, or treat
+  the version shown in it as a recommendation.
 - Connect the computer to a **yellow LAN port**, not the blue WAN port. Do not
   rely on the router's Wi-Fi for the recovery connection. A phone would need
   a compatible wired Ethernet adapter; uploading from a phone has not been
@@ -41,7 +42,10 @@ Internet Protocol Version 4 (TCP/IPv4)**. Change the Ethernet adapter only.
 Open **`http://192.168.0.1/`** over Ethernet. If the router is already in
 recovery, continue when the plain TP-Link page showing **New Firmware File**,
 **Browse**, and **Upgrade** appears. An ordinary TP-Link login page or LuCI
-dashboard is not recovery mode.
+dashboard is not recovery mode. In the video, the router starts out unable
+to boot normally; the page appears after assigning the wired address and
+refreshing. Assigning the address makes the recovery page reachable; it does
+not switch a normally running router into recovery.
 
 If the router boots normally instead, the
 [OpenWrt Archer C6 v3 support notes](https://lists.infradead.org/pipermail/lede-commits/2021-June/010910.html)
