@@ -30,6 +30,7 @@ Both use OpenWrt 25.12.7. **Signed OTA is not live.**
 | --- | --- |
 | **Install from TP-Link firmware** | Download the **factory** `.bin` from [Releases](https://github.com/foxcornlab/better-firmware/releases) when available. Follow the [illustrated stock install](docs/walkthrough.md#2-first-install-from-tp-link-firmware). |
 | **Update Better Firmware** | Go to [Settings → Updates](docs/walkthrough.md#5-signed-ota) on the router once signed OTA goes live. No manual download for a supported OTA update. |
+| **Return to TP-Link stock** | Follow the [illustrated wired recovery guide](docs/stock-recovery.md). |
 | **Report a bug** | [Open a GitHub issue](https://github.com/foxcornlab/better-firmware/issues/new?template=bug.md) with your firmware version and what you saw. Leave out passwords and backups. |
 
 **Release status:** The public firmware downloads and first signed OTA are not live yet. [Actions builds](https://github.com/foxcornlab/better-firmware/actions/workflows/build.yml) are temporary review artifacts, not public releases.
