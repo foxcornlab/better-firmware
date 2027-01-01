@@ -69,7 +69,9 @@ return view.extend({
    state,buttons,
    set.info(demo ? _('Example data only. This emulator cannot download or install firmware.') : _('Installation requires approval and wired recovery verification. There is no unattended installation.')),
    E('a',{'href':'https://github.com/foxcornlab/better-firmware/releases','target':'_blank','rel':'noreferrer'},[_('Releases on GitHub')]),
-   E('p',{},[E('a',{'href':L.url('admin/system/flash')},[_('Backup / Flash Firmware (LuCI)')])])
+   E('p',{},[E('a',{'href':L.url('admin/system/flash')},[_('Backup / Flash Firmware (LuCI)')])]),
+   E('p',{},[E('a',{'href':'https://github.com/foxcornlab/better-firmware/blob/main/docs/stock-recovery.md','target':'_blank','rel':'noreferrer'},[_('Return to TP-Link stock: illustrated recovery guide')]),
+    ' ', _('Open or save the guide before taking the router offline.')])
   ])]);
  },handleSave:null,handleSaveApply:null,handleReset:null
 });

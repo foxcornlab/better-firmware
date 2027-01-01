@@ -143,6 +143,10 @@ there is no new file to download on your computer. Signed OTA is not live yet.
 
 ## 6. Aftercare and troubleshooting
 
+To return an Archer C6 v3.20 to stock, see
+[the illustrated TP-Link recovery procedure](stock-recovery.md). The stock
+BIN goes into the TP-Link recovery page, not the LuCI flash form.
+
 | What you see | Check first |
 | --- | --- |
 | Browser cannot reach LuCI after a restart | Keep Ethernet in a LAN port, turn off competing Wi-Fi temporarily if safe, and renew the PC's address. Use the LAN address of the installed configuration. |
